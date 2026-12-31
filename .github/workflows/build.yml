@@ -37,6 +37,11 @@ jobs:
               print(f, 'OK')
           EOF
 
+      - name: Validér JavaScript og opdateringsskript
+        run: |
+          node --check qml/js/PriceUtils.js
+          sh -n update-straumr.sh
+
       - name: Validate desktop file (incl. SailJail)
         run: |
           python3 - <<'EOF'
@@ -130,22 +135,17 @@ jobs:
           body: |
             ## Installation
 
-            Download den RPM der passer til din telefon:
+            Hent RPM-pakken for destinationsmaskinellen:
 
-            | Fil | Til enhed |
-            |-----|-----------|
-            | `harbour-straumr-${{ github.ref_name }}-1.aarch64.rpm` | Jolla Phone 2026, Xperia 10 III/IV/V |
-            | `harbour-straumr-${{ github.ref_name }}-1.armv7hl.rpm` | Ældre telefoner (Jolla 1, C, Xperia X) |
+            | Fil | Destinationsmaskinel |
+            |-----|----------------------|
+            | `harbour-straumr-X.Y.Z-1.aarch64.rpm` | Jolla Phone 2026, Xperia 10 III/IV/V |
+            | `harbour-straumr-X.Y.Z-1.armv7hl.rpm` | Ældre maskinel |
 
-            Installer på telefonen:
+            Installer pakken:
             ```
             devel-su
             pkcon install local ~/Downloads/harbour-straumr-*-1.aarch64.rpm
             ```
 
-            Hvis du tidligere har installeret `harbour-straumr-widget`, fjern den først:
-            ```
-            pkcon remove harbour-straumr-widget
-            ```
-
-            Genstart derefter telefonen, gå til **Indstillinger → Begivenhedsvisning** og slå Straumr til.
+            Version 2.0.0 og nyere indeholder ikke den tidligere begivenhedsvisningswidget.

@@ -1,12 +1,11 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
-import "../js/PriceFetcher.js" as PF
+import "../js/PriceUtils.js" as PF
 
 Item {
     id: root
 
     property var prices: []
-    property var tariffs: null
     property bool showNowLine: true
     property real barWidth: 0
     property real graphPadding: Theme.paddingMedium
@@ -14,10 +13,9 @@ Item {
     height: 200
 
     function totalForRecord(record) {
-        if (!record || !tariffs)
+        if (!record)
             return 0
-        var hour = parseInt(record["TimeDK"].substring(11, 13), 10)
-        return PF.calculateTotalPriceKwh(record["DayAheadPriceDKK"], tariffs, hour)
+        return priceModel.totalForRecord(record)
     }
 
     function barColor(total) {
@@ -52,6 +50,11 @@ Item {
                 return i
         }
         return prices.length - 1
+    }
+
+    Connections {
+        target: priceModel
+        onTariffsChanged: canvas.requestPaint()
     }
 
     SilicaFlickable {
@@ -99,16 +102,16 @@ Item {
                 }
 
                 if (root.showNowLine) {
-                var ci = root.currentIndex()
-                if (ci >= 0 && ci < n) {
-                    var cx = root.graphPadding + ci * bw + barW / 2
-                    ctx.strokeStyle = Theme.highlightColor
-                    ctx.lineWidth = 2
-                    ctx.beginPath()
-                    ctx.moveTo(cx, 0)
-                    ctx.lineTo(cx, height)
-                    ctx.stroke()
-                }
+                    var ci = root.currentIndex()
+                    if (ci >= 0 && ci < n) {
+                        var cx = root.graphPadding + ci * bw + barW / 2
+                        ctx.strokeStyle = Theme.highlightColor
+                        ctx.lineWidth = 2
+                        ctx.beginPath()
+                        ctx.moveTo(cx, 0)
+                        ctx.lineTo(cx, height)
+                        ctx.stroke()
+                    }
                 }
             }
         }
@@ -147,7 +150,6 @@ Item {
     }
 
     onPricesChanged: canvas.requestPaint()
-    onTariffsChanged: canvas.requestPaint()
     Component.onCompleted: {
         var n = prices.length > 0 ? prices.length : 96
         barWidth = Math.max(8, (root.width - 2 * graphPadding) / n)

@@ -141,7 +141,6 @@ void PriceModel::onSpotReply() {
 }
 
 void PriceModel::fetchTariffs() {
-    m_tariffReplies.clear();
     m_tariffsDone = 0;
     m_tariffs[QStringLiteral("systemtarif")] = QVariant();
     m_tariffs[QStringLiteral("transmission")] = QVariant();
@@ -166,7 +165,6 @@ void PriceModel::fetchTariffs() {
         reply->setProperty("tariffIndex", i);
         reply->setProperty("tariffName", QString::fromUtf8(reqs[i].name));
         connect(reply, &QNetworkReply::finished, this, [this, i]() { onTariffReply(i); });
-        m_tariffReplies.append(reply);
     }
 }
 
@@ -273,16 +271,4 @@ qreal PriceModel::totalForRecord(const QVariantMap &record) const {
     int hour = record.value(QStringLiteral("TimeDK")).toString().mid(11, 2).toInt();
     double spot = record.value(QStringLiteral("DayAheadPriceDKK")).toDouble();
     return calculateTotalPriceKwh(spot, hour);
-}
-
-QString PriceModel::timeLabel(const QVariantMap &record) const {
-    if (record.isEmpty())
-        return QString();
-    return record.value(QStringLiteral("TimeDK")).toString().mid(11, 5);
-}
-
-int PriceModel::hourOfRecord(const QVariantMap &record) const {
-    if (record.isEmpty())
-        return 0;
-    return record.value(QStringLiteral("TimeDK")).toString().mid(11, 2).toInt();
 }

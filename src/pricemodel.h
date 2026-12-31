@@ -45,8 +45,6 @@ public:
 
     Q_INVOKABLE void refresh();
     Q_INVOKABLE qreal totalForRecord(const QVariantMap &record) const;
-    Q_INVOKABLE QString timeLabel(const QVariantMap &record) const;
-    Q_INVOKABLE int hourOfRecord(const QVariantMap &record) const;
 
 signals:
     void pricesChanged();
@@ -97,7 +95,6 @@ private:
     QString m_priceArea;
 
     QNetworkAccessManager m_nam;
-    QList<QNetworkReply*> m_tariffReplies;
     int m_tariffsDone = 0;
     QTimer m_autoRefresh;
 };
