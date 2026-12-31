@@ -83,4 +83,4 @@ CI validerer projektfilerne og bygger RPM-pakker til `aarch64` og `armv7hl`. En 
 
 ## Status
 
-Det gældende checkpoint og den næste realisering beskrives i [STATUS.md](STATUS.md). Den bekræftede dconf-migrationsrest behandles med `cleanup-straumr-dconf.sh` efter [DCONF-PLAN.md](DCONF-PLAN.md). Scriptet er testet, men ikke kørt på destinationsmaskinellen.
+Det gældende checkpoint og den næste realisering beskrives i [STATUS.md](STATUS.md). Den bekræftede dconf-migrationsrest er fjernet med `cleanup-straumr-dconf.sh` efter [DCONF-PLAN.md](DCONF-PLAN.md), med resultatet “Alt OK” for Straumr samt vejr- og kalenderwidgets.
