@@ -21,6 +21,8 @@ HEADERS += src/pricemodel.h
 OTHER_FILES += README.md \
     STATUS.md \
     DCONF-PLAN.md \
+    cleanup-straumr-dconf.sh \
+    tests/test_cleanup_dconf.py \
     rpm/harbour-straumr.spec \
     rpm/harbour-straumr.yaml \
     update-straumr.sh
