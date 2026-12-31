@@ -39,7 +39,7 @@
 
 ## Næste realisering
 
-- Gennemgå og kør det testede dconf-script med `--genstart` på Jolla Phone 2026. Kørselskommandoen angives i den tilhørende pull request.
+- Kør den samlede kommando i [DCONF-PLAN.md](DCONF-PLAN.md) på Jolla Phone 2026. Kommandoen henter, kontrolsumverificerer og kører scriptet uden manuelle mellemtrin og er verificeret med testdobbeltgængere.
 - Forventet restliste er vejr- og kalenderposterne i deres oprindelige rækkefølge.
 - Registrér scriptets backupsti, SHA-256-kontrolsum, efterfølgende `dconf read` og funktionskontrol af Straumr og systemwidgets.
 
