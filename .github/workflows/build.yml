@@ -14,7 +14,7 @@ jobs:
     name: Validate project files
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Validate packaging YAML
         run: |
@@ -97,7 +97,7 @@ jobs:
       matrix:
         arch: [armv7hl, aarch64]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -108,7 +108,7 @@ jobs:
           arch: ${{ matrix.arch }}
 
       - name: Upload RPMs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rpms-${{ matrix.arch }}
           path: RPMS/*.rpm
@@ -122,13 +122,13 @@ jobs:
       contents: write
     steps:
       - name: Download all RPMs
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: rpms
           merge-multiple: true
 
       - name: Create Release with RPMs
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: rpms/*.rpm
           generate_release_notes: true
