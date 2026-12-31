@@ -78,14 +78,26 @@ Resultat 2026-12-31: **22 tests bestået**. Testdobbeltgængere for `dconf` og `
 
 ## Trin 5: Betinget eksekvering på destinationen
 
-Den bekræftede post opfylder betingelsen for eksekvering. Efter gennemgang af scriptet:
+Den bekræftede post opfylder betingelsen for eksekvering. Én samlet kommando henter, kontrolsumverificerer og kører den gennemgåede scriptversion:
 
-1. Hent den gennemgåede version af `cleanup-straumr-dconf.sh`.
-2. Kør `sh cleanup-straumr-dconf.sh --genstart`.
-3. Kontrollér scriptets backupsti, kontrolsum og verifikationsresultat.
-4. Kontrollér med `dconf read`, at kun vejr- og kalenderposterne er bevaret.
-5. Kontrollér, at systemwidgets og Straumr v2.0.0 stadig fungerer efter Lipstick-genstarten.
-6. Registrér før- og eftertilstand, backupfilens kontrolsum og valideringsresultatet i et nyt checkpoint.
+```bash
+sh -c '
+set -e
+file=/tmp/cleanup-straumr-dconf.sh
+curl --fail --location --output "$file" https://raw.githubusercontent.com/storefyr/Straumr/vibe/dconf-oprydning-8411bd/cleanup-straumr-dconf.sh
+sum=$(sha256sum "$file" | awk "{print \$1}")
+[ "$sum" = "a0c466d0ee0bedfdb2b74cfeb8f26b925f289e05a95113c811914ac2c6b38378" ] || { printf "FEJL: Kontrolsummen afviger. Scriptet køres ikke.\n" >&2; exit 1; }
+printf "Kontrolsum verificeret.\n"
+sh "$file" --genstart
+'
+```
+
+Kommandoen er verificeret med isolerede testdobbeltgængere. Efter kørslen:
+
+1. Kontrollér scriptets backupsti, kontrolsum og verifikationsresultat.
+2. Kontrollér med `dconf read`, at kun vejr- og kalenderposterne er bevaret.
+3. Kontrollér, at systemwidgets og Straumr v2.0.0 stadig fungerer efter Lipstick-genstarten.
+4. Registrér før- og eftertilstand, backupfilens kontrolsum og valideringsresultatet i et nyt checkpoint.
 
 ## Acceptkriterier
 
