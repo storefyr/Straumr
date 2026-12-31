@@ -1,6 +1,6 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
-import "../js/PriceFetcher.js" as PF
+import "../js/PriceUtils.js" as PF
 
 Item {
     id: root
@@ -14,18 +14,12 @@ Item {
     property string errorText: ""
     property int fontSize: Theme.fontSizeExtraLarge
 
-    readonly property int level: PF.priceLevel(priceDkkMwh)
-    readonly property int totalLevel: PF.totalPriceLevel(totalPriceKwh)
+    readonly property bool showTotalPrice: root.showTotal && root.totalPriceKwh > 0
+    readonly property int displayLevel: root.showTotalPrice
+        ? PF.totalPriceLevel(root.totalPriceKwh)
+        : PF.priceLevel(root.priceDkkMwh)
     readonly property color levelColor: {
-        switch (level) {
-        case 0: return "#4caf50"
-        case 1: return "#8bc34a"
-        case 2: return "#ff9800"
-        default: return "#f44336"
-        }
-    }
-    readonly property color totalLevelColor: {
-        switch (totalLevel) {
+        switch (root.displayLevel) {
         case 0: return "#4caf50"
         case 1: return "#8bc34a"
         case 2: return "#ff9800"
@@ -33,15 +27,7 @@ Item {
         }
     }
     readonly property string levelText: {
-        switch (level) {
-        case 0: return qsTr("Billig")
-        case 1: return qsTr("Normal")
-        case 2: return qsTr("Dyr")
-        default: return qsTr("Meget dyr")
-        }
-    }
-    readonly property string totalLevelText: {
-        switch (totalLevel) {
+        switch (root.displayLevel) {
         case 0: return qsTr("Billig")
         case 1: return qsTr("Normal")
         case 2: return qsTr("Dyr")
@@ -68,14 +54,14 @@ Item {
                     return qsTr("Henter priser\u2026")
                 if (root.hasError)
                     return qsTr("Kunne ikke hente priser")
-                if (root.showTotal && root.totalPriceKwh > 0)
+                if (root.showTotalPrice)
                     return PF.formatTotalKr(root.totalPriceKwh) + " kr/kWh"
                 return PF.formatOre(root.priceDkkMwh) + " \u00f8re/kWh"
             }
         }
 
         Label {
-            visible: root.showTotal && !root.loading && !root.hasError && root.totalPriceKwh > 0
+            visible: root.showTotalPrice && !root.loading && !root.hasError
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             color: Theme.secondaryHighlightColor
@@ -108,16 +94,16 @@ Item {
             height: Theme.paddingMedium
             anchors.horizontalCenter: parent.horizontalCenter
             radius: height / 2
-            color: root.showTotal && root.totalPriceKwh > 0 ? root.totalLevelColor : root.levelColor
+            color: root.levelColor
         }
 
         Label {
             visible: !root.loading && !root.hasError
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            color: root.showTotal && root.totalPriceKwh > 0 ? root.totalLevelColor : root.levelColor
+            color: root.levelColor
             font.pixelSize: Theme.fontSizeSmall
-            text: root.showTotal && root.totalPriceKwh > 0 ? root.totalLevelText : root.levelText
+            text: root.levelText
         }
     }
 }

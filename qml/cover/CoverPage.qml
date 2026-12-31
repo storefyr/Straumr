@@ -1,6 +1,5 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
-import "../js/PriceFetcher.js" as PF
 import "../components"
 
 CoverBackground {
@@ -45,7 +44,6 @@ CoverBackground {
             width: parent.width
             height: cover.height * 0.25
             prices: priceModel.todayPrices
-            tariffs: priceModel.tariffs
             showNowLine: true
         }
 
@@ -61,7 +59,6 @@ CoverBackground {
             width: parent.width
             height: cover.height * 0.25
             prices: priceModel.tomorrowPrices
-            tariffs: priceModel.tariffs
             showNowLine: false
             visible: priceModel.tomorrowPrices.length > 0
         }

@@ -1,6 +1,5 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
-import "../js/PriceFetcher.js" as PF
 import "../components"
 
 Page {
@@ -44,7 +43,6 @@ Page {
                 width: parent.width
                 height: 180
                 prices: priceModel.todayPrices
-                tariffs: priceModel.tariffs
                 showNowLine: true
             }
 
@@ -57,7 +55,6 @@ Page {
                 width: parent.width
                 height: 180
                 prices: priceModel.tomorrowPrices
-                tariffs: priceModel.tariffs
                 showNowLine: false
                 visible: priceModel.tomorrowPrices.length > 0
             }
@@ -71,7 +68,7 @@ Page {
                 color: Theme.secondaryColor
                 text: priceModel.errorMessage !== ""
                     ? qsTr("Ingen prisdata: ") + priceModel.errorMessage
-                    : qsTr("Ingen prisdata. Tjek din internetforbindelse.")
+                    : qsTr("Ingen prisdata. Internetforbindelsen skal kontrolleres.")
             }
 
             Label {
@@ -80,7 +77,6 @@ Page {
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
-                color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeSmall
                 text: qsTr("Priser for i morgen offentligg\u00f8res typisk efter kl. 13")
             }

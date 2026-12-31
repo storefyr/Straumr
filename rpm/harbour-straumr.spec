@@ -9,7 +9,7 @@ Name:       harbour-straumr
 # << macros
 
 Summary:    Straumr
-Version:    1.9.4
+Version:    2.0.0
 Release:    1
 Group:      Qt/Qt
 License:    LICENSE
@@ -25,10 +25,9 @@ BuildRequires:  pkgconfig(Qt5Network)
 BuildRequires:  desktop-file-utils
 
 %description
-Straumr - viser elpriser i Sailfish OS begivenhedsvisningen.
+Straumr - viser elpriser på hovedsiden og i covervisningen i Sailfish OS.
 Viser den samlede elpris inkl. nettarif, Energinet-tariffer,
 elafgift og moms for Radius Elnet (DK2).
-Inkluderer Events View widget.
 
 
 %prep
@@ -67,7 +66,5 @@ desktop-file-install --delete-original       \
 %{_datadir}/%{name}
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
-%{_datadir}/lipstick/eventswidgets/%{name}.json
-%{_datadir}/translations/%{name}_eng_en.qm
 # >> files
 # << files
