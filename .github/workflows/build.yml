@@ -41,6 +41,11 @@ jobs:
         run: |
           node --check qml/js/PriceUtils.js
           sh -n update-straumr.sh
+          sh -n cleanup-straumr-dconf.sh
+
+      - name: Test dconf-oprydning
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py' -v
 
       - name: Validate desktop file (incl. SailJail)
         run: |
