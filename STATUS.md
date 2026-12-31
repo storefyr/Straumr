@@ -40,8 +40,7 @@
 
 ## Næste realisering
 
-- Integrér den validerede dconf-ændring gennem [pull request #4](https://github.com/storefyr/Straumr/pull/4), når integration er godkendt.
-- Ingen kendte programmel-, dconf- eller destinationsmæssige restpunkter.
+- Ingen kendte programmel-, dconf- eller destinationsmæssige restpunkter. [Pull request #4](https://github.com/storefyr/Straumr/pull/4) udgør validations- og integrationsgrundlaget for den gennemførte dconf-ændring.
 
 ## Afvigelser
 
