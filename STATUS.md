@@ -3,10 +3,11 @@
 ## Gældende checkpoint
 
 - Basis for oprydningen: `edb418d` på `main`.
-- Programændringer på `main`: `9c171141b9ff00d66d0973bf0624e147d4270fdc`.
-- Gældende `main` og mærkning `v2.0.0`: `a09f86974c77b6d6315b86e3448b51dc561fe061`.
-- Integration: [pull request #2](https://github.com/storefyr/Straumr/pull/2) er integreret med rebase. Referencerne i dette checkpoint peger på de nye indskrivninger på `main`.
+- Programændringer: `9c171141b9ff00d66d0973bf0624e147d4270fdc`.
+- Udgivet programmelstand og mærkning `v2.0.0`: `a09f86974c77b6d6315b86e3448b51dc561fe061`.
+- Efterfølgende ændringer i [pull request #3](https://github.com/storefyr/Straumr/pull/3) omfatter kun CI og dokumentation. RPM-indholdet for `v2.0.0` er uændret.
 - Udgivelse: [v2.0.0](https://github.com/storefyr/Straumr/releases/tag/v2.0.0), offentliggjort 2026-12-31T20:35:03Z.
+- Destinationsvalidering på Jolla Phone 2026: bestået med resultatet “Alt OK”, meldt 2026-12-31.
 - Omfang: hovedside, covervisning, prisdata og opdatering på Jolla Phone 2026.
 
 ## Realiserede beslutninger
@@ -16,14 +17,16 @@
 - `PriceModel` ejer datahentning og totalprisberegning. `PriceUtils.js` indeholder kun visningshjælpere.
 - Dublerede prisberegninger og ubrugte modelmetoder er fjernet.
 - Opdateringsskriptet opgraderer uden forudgående afinstallation, ændrer ikke dconf og genstarter ikke Lipstick.
+- CI-actions er opdateret til `actions/checkout@v7`, `actions/upload-artifact@v7`, `actions/download-artifact@v8` og `softprops/action-gh-release@v3`, som alle anvender Node.js 24.
+- En mulig dconf-migrationsrest er afgrænset i [DCONF-PLAN.md](DCONF-PLAN.md). Planen er ikke eksekveret.
 
 ## Validering
 
 - Statiske kontroller, 13 funktionstests af `PriceUtils.js` og lokale tests med testdobbeltgængere for opdateringsskriptet: bestået.
-- Filindholdet på `main` er kontrolleret identisk med det validerede head fra pull request #2.
-- [CI-run 53033003413](https://github.com/storefyr/Straumr/actions/runs/53033003413) for pull request #2: bestået.
-- [CI-run 53033828097](https://github.com/storefyr/Straumr/actions/runs/53033828097) for `main`: bestået.
+- Destinationsvalidering af `v2.0.0` på Jolla Phone 2026: “Alt OK”.
+- [CI-run 53033828097](https://github.com/storefyr/Straumr/actions/runs/53033828097) for den udgivne `main`-tilstand: bestået.
 - [CI-run 53033859140](https://github.com/storefyr/Straumr/actions/runs/53033859140) for `v2.0.0`: bygning og offentliggørelse bestået.
+- CI-actionopdateringen har [pull request #3](https://github.com/storefyr/Straumr/pull/3) som valideringsgrundlag.
 - Begge RPM-filer er hentet fra udgivelsen og kontrolleret for gyldig RPM-signatur og forventet filnavn.
 
 | RPM-fil | SHA-256 |
@@ -33,17 +36,10 @@
 
 ## Næste realisering
 
-Destinationsvalidering kræver fysisk adgang til Jolla Phone 2026:
-
-1. Åbn Terminal på Jolla Phone 2026.
-2. Kør `curl -LO https://raw.githubusercontent.com/storefyr/Straumr/main/update-straumr.sh && sh update-straumr.sh 2.0.0 aarch64`.
-3. Indtast sikkerhedskoden, når `devel-su` beder om den, og vent til installationen meldes afsluttet.
-4. Åbn Straumr fra programoversigten. Kontrollér, at aktuel totalpris samt grafer for i dag og i morgen vises uden fejl.
-5. Træk ned på hovedsiden for manuel opdatering, og kontrollér, at opdateringen gennemføres uden fejl.
-6. Stryg fra hjemmeskærmen til venstre til covervisningen. Kontrollér aktuel totalpris og prisgrafer.
-7. Registrér resultatet og eventuelle fejl i et nyt checkpoint.
+- Gennemfør den skrivebeskyttede inspektion i [DCONF-PLAN.md](DCONF-PLAN.md). Hvis ingen Straumr-henvisninger findes, afsluttes sporet uden ændringer.
+- Hvis historiske henvisninger findes, følges planens backup-, test- og eksekveringstrin. Ingen dconf-skrivning eller Lipstick-genstart er godkendt af selve planen.
 
 ## Afvigelser
 
-- Den endelige destinationsvalidering resterer.
-- CI melder, at Node.js 20 er udfaset for flere anvendte actions. Kørslerne tvinges til Node.js 24 og er bestået; advarslen består og bør indgå i en senere CI-forbedring.
+- Ingen kendte programmel- eller valideringsafvigelser efter resultatet “Alt OK”.
+- Den mulige dconf-migrationsrest er ikke bekræftet, og [DCONF-PLAN.md](DCONF-PLAN.md) er ikke eksekveret.

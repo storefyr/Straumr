@@ -83,4 +83,4 @@ CI validerer projektfilerne og bygger RPM-pakker til `aarch64` og `armv7hl`. En 
 
 ## Status
 
-Det gældende checkpoint og den næste realisering beskrives i [STATUS.md](STATUS.md).
+Det gældende checkpoint og den næste realisering beskrives i [STATUS.md](STATUS.md). Den mulige dconf-migrationsrest er afgrænset i [DCONF-PLAN.md](DCONF-PLAN.md); planen er ikke eksekveret.
