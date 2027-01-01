@@ -23,6 +23,7 @@ OTHER_FILES += README.md \
     DCONF-PLAN.md \
     cleanup-straumr-dconf.sh \
     tests/test_cleanup_dconf.py \
+    tests/test_price_utils.js \
     rpm/harbour-straumr.spec \
     rpm/harbour-straumr.yaml \
     update-straumr.sh

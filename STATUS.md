@@ -62,3 +62,11 @@
 - Den forbedrede dconf-version er testet med dobbeltgængere, men ikke kørt på Jolla Phone 2026. Den historiske destinationsvalidering gælder den tidligere scriptversion.
 - Den nye releasevej er delvist valideret gennem `verify-packages`; selve publiceringsaktionen er først valideret ved en tagkørsel.
 - Det forsvundne terminaloutput fra den historiske kørsel er dokumenteret i [DCONF-PLAN.md](DCONF-PLAN.md). Den forbedrede version forebygger tab af resultatoplysninger ved at skrive resultatloggen før genstart.
+
+## Supplerende prisforbedring
+
+- Arbejdsgrundlag: `9f45fe7c2431bffe3e590ba201df78bc4e6804d2`. Implementeringen findes på `vibe/prisgyldighed-timeout-8411bd`; aktuel integrationsstatus fremgår af git-historikken.
+- `PriceModel.totalsValid` er kun sand efter validerede tariffer. Grafer og aktuel totalpris skjules under opdatering og ved fejl, og `totalForRecord` afviser beregning uden gyldige tariffer eller med ugyldige timefelter og prisfelter.
+- Hvert spotsvar og tariffsvar har en tidsgrænse på 20 sekunder. Overskridelse af tidsgrænsen rapporteres som en dansk fejl i stedet for at efterlade opdateringen hængende.
+- Grafens aktuelle markering vælger nu den seneste time før nu i stedet for den første fremtidige time. Beregningen er flyttet til `PriceUtils.js` og dækket af seks Node-tests.
+- Lokale kontroller af QML, JavaScript, shell og dconf er bestået med 24 dconf-tests og seks Node-tests. Destinationsvalidering af tidsgrænsen, gyldighedstilstanden og den rettede tidsmarkering afventer.

@@ -13,7 +13,7 @@ Item {
     height: 200
 
     function totalForRecord(record) {
-        if (!record)
+        if (!record || !priceModel.totalsValid)
             return 0
         return priceModel.totalForRecord(record)
     }
@@ -54,16 +54,16 @@ Item {
             return -1
         var nowISO = now.getFullYear() + "-" + PF.pad(now.getMonth() + 1) + "-" + PF.pad(now.getDate()) +
                      "T" + PF.pad(now.getHours()) + ":" + PF.pad(now.getMinutes()) + ":00"
-        for (var i = 0; i < prices.length; i++) {
-            if (prices[i]["TimeDK"] > nowISO)
-                return i
-        }
-        return prices.length - 1
+        return PF.currentPriceIndex(prices, nowISO)
     }
 
     Connections {
         target: priceModel
         onTariffsChanged: {
+            if (canvas)
+                canvas.requestPaint()
+        }
+        onTotalsValidChanged: {
             if (canvas)
                 canvas.requestPaint()
         }
@@ -85,7 +85,7 @@ Item {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
 
-                if (prices.length === 0)
+                if (!priceModel.totalsValid || prices.length === 0)
                     return
 
                 var range = root.priceRange()
@@ -169,11 +169,15 @@ Item {
     }
 
     Label {
-        visible: prices.length === 0
+        visible: prices.length === 0 || !priceModel.totalsValid
         anchors.centerIn: parent
         color: Theme.secondaryColor
         font.pixelSize: Theme.fontSizeSmall
-        text: qsTr("Ingen data")
+        text: {
+            if (!priceModel.totalsValid)
+                return priceModel.hasError ? qsTr("Ingen gyldige totalpriser") : qsTr("Henter priser\u2026")
+            return qsTr("Ingen data")
+        }
     }
 
     onPricesChanged: updateBarWidth()

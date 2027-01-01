@@ -23,6 +23,7 @@ class PriceModel : public QObject
     Q_PROPERTY(QVariantMap tariffs READ tariffs NOTIFY tariffsChanged)
     Q_PROPERTY(QVariantMap currentPrice READ currentPrice NOTIFY currentPriceChanged)
     Q_PROPERTY(qreal currentTotalKwh READ currentTotalKwh NOTIFY currentTotalKwhChanged)
+    Q_PROPERTY(bool totalsValid READ totalsValid NOTIFY totalsValidChanged)
     Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged)
     Q_PROPERTY(bool hasError READ hasError NOTIFY hasErrorChanged)
     Q_PROPERTY(QString errorMessage READ errorMessage NOTIFY errorMessageChanged)
@@ -38,6 +39,7 @@ public:
     QVariantMap tariffs() const { return m_tariffs; }
     QVariantMap currentPrice() const { return m_currentPrice; }
     qreal currentTotalKwh() const { return m_currentTotalKwh; }
+    bool totalsValid() const { return m_totalsValid; }
     bool loading() const { return m_loading; }
     bool hasError() const { return m_hasError; }
     QString errorMessage() const { return m_errorMessage; }
@@ -52,6 +54,7 @@ signals:
     void tariffsChanged();
     void currentPriceChanged();
     void currentTotalKwhChanged();
+    void totalsValidChanged();
     void loadingChanged();
     void hasErrorChanged();
     void errorMessageChanged();
@@ -69,6 +72,8 @@ private:
     void setTariffs(const QVariantMap &v);
     void setCurrentPrice(const QVariantMap &v);
     void setCurrentTotalKwh(qreal v);
+    void setTotalsValid(bool v);
+    void armTimeout(QNetworkReply *reply);
     void fetchTariffs(quint64 generation);
     void finishTariffs(quint64 generation);
     void addTariffError(const QString &name, const QString &reason);
@@ -90,6 +95,7 @@ private:
     QVariantMap m_tariffs;
     QVariantMap m_currentPrice;
     qreal m_currentTotalKwh = 0.0;
+    bool m_totalsValid = false;
     bool m_loading = true;
     bool m_hasError = false;
     QString m_errorMessage;
