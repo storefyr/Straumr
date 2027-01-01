@@ -2,9 +2,9 @@
 
 ## Gældende checkpoint
 
-- Basis for nærværende checkpoint: `4f6d46bb1519b50c160d076ffcfb0dff614b5656` på `main`, som også er tagcommit for `v2.0.3`.
-- Seneste integrerede programændring før versionsbumpet: `37f9bd95349266725743d8b02a210cdc67c10d95`.
-- Integration: [PR #11](https://github.com/storefyr/Straumr/pull/11) og [PR #12](https://github.com/storefyr/Straumr/pull/12) er integreret med rebase. Tidligere integrationshistorik bevares i git-historikken.
+- Basis for nærværende checkpoint: `d1f7ce3f905a62dbaa2e669210c2348161f1dc0b` på `main`.
+- Seneste integrerede programændring før den nye tarifrettelse: `37f9bd95349266725743d8b02a210cdc67c10d95`.
+- Integration: [PR #11](https://github.com/storefyr/Straumr/pull/11), [PR #12](https://github.com/storefyr/Straumr/pull/12) og [PR #13](https://github.com/storefyr/Straumr/pull/13) er integreret med rebase. Tidligere integrationshistorik bevares i git-historikken.
 - Den historiske udgivelse [v2.0.0](https://github.com/storefyr/Straumr/releases/tag/v2.0.0) blev offentliggjort 2026-12-31T20:35:03Z. Destinationsvalideringen af denne version på Jolla Phone 2026 var “Alt OK”. Efterfølgende udgivelser findes under [udgivelser](https://github.com/storefyr/Straumr/releases).
 - De integrerede forbedringer kræver destinationsvalidering. Den aktuelle publiceringsstatus fremgår af udgivelsesoversigten.
 - Dconf-oprydningen 2026-12-31 er gennemført med resultatet “Alt OK” for Straumr samt vejr- og kalenderwidgets efter Lipstick-genstart.
@@ -32,7 +32,7 @@
 ## Validering
 
 - Følgende lokale kontroller er bestået for den aktuelle programmelstand:
-  - `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py' -v`: **32 tests bestået**.
+  - `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py' -v`: **36 tests bestået**.
   - `node tests/test_price_utils.js`: **6 tests bestået**.
   - `sh -n cleanup-straumr-dconf.sh` og `sh -n update-straumr.sh`.
   - `node --check qml/js/PriceUtils.js`.
@@ -54,8 +54,8 @@
 
 ## Næste realisering
 
-- Anvend den publicerede `v2.0.3` som grundlag for destinationspakken.
-- Afprøv daglig tarifmellemlagring, HTTP-fejlvisning, `Retry-After` og annullering af forældede svar på Jolla Phone 2026. Afprøv også de tidligere prisfejlstier, coverets versionsvisning, breddeændringer og negative totalpriser.
+- Afprøv den kommende tarifrettelse på Jolla Phone 2026, når en ny udgivelse foreligger. Kontrollér ét kombineret tarifkald, én opstartsopdatering, daglig mellemlagring og `Retry-After`.
+- Afprøv også de tidligere prisfejlstier, coverets versionsvisning, breddeændringer, negative totalpriser og annullering af forældede svar.
 - Releaseaktionens resultat registreres via dynamiske CI-henvisninger, og artefaktkontrolsummer verificeres efter download.
 - Den forbedrede dconf-version skal kun anvendes efter særskilt vurdering; den allerede gennemførte migration skal ikke gentages.
 
@@ -129,7 +129,7 @@
 | `harbour-straumr-2.0.3-1.aarch64.rpm` | 51196 byte | `20c20d57e0d80a227d841b463f3229e8805e4cb57006d108657da6cc51a58e44` |
 | `harbour-straumr-2.0.3-1.armv7hl.rpm` | 47859 byte | `4fa7fac0ebb8aa0db1b7d53656f655a1b5050bb89fefc7eaf1261ef2036b3730` |
 
-- Kontrolsummerne og RPM-signaturerne er verificeret efter download fra udgivelsen. Den faktiske mellemlager- og retry-adfærd samt de øvrige uafklarede visninger kræver destinationsvalidering efter installation.
+- Kontrolsummerne og RPM-signaturerne er verificeret efter download fra udgivelsen. Destinationsafprøvningen bekræftede versionsvisning og HTTP 429-visning, men afslørede resterende kaldproblemer, som er registreret nedenfor.
 
 ## Tarifmellemlager og kaldgrænser
 
@@ -140,4 +140,14 @@
 - Baggrunden er Energinets [API-vejledning](https://www.energidataservice.dk/guides/api-guides), som anbefaler at respektere opdateringsfrekvens og undgå gentagne kald efter uændrede data.
 - Lokale kildereggressionstests omfatter 32 Python-tests og 6 Node-tests.
 - [CI-run 53140244034](https://github.com/storefyr/Straumr/actions/runs/53140244034) for programcommit `79e32ede82b1c4107a98f3b13a12c2ed14f4f17d` og [CI-run 53140786832](https://github.com/storefyr/Straumr/actions/runs/53140786832) for det daværende PR-hoved er bestået med versionskontrol, begge RPM-arkitekturer og `verify-packages`.
-- Den faktiske mellemlager- og retry-adfærd kræver destinationsvalidering. CI er ikke runtime-bevis for netværksadfærden, og den præcise HTTP-status på telefonen er ikke kendt.
+- Destinationsfundene for denne implementering og den efterfølgende rettelse er registreret nedenfor. CI er ikke runtime-bevis for netværksadfærden.
+
+## Destinationsfund for v2.0.3 og kombineret tarifkald
+
+- Et skærmbillede fra 2027-01-01 16:04:11 bekræfter `Straumr 2.0.3` og HTTP 429 for Nettarif C, Transmissions nettarif og Elafgift med en angivet ventetid på 36 sekunder. Systemtarif er ikke nævnt i fejlen.
+- Loggen fra 2027-01-01 16:08:43 bekræfter den nye tekst om HTTP 429 og en nedtællende pause fra 59 til 44 sekunder. Samme log viser to opdateringer samme sekund og fire parallelle tarifkald. Systemtarif og Transmissions nettarif modtog poster, mens Nettarif C og Elafgift fik HTTP 429.
+- [Dataset-metadata](https://api.energidataservice.dk/meta/dataset/DatahubPricelist) angiver daglig opdatering, anbefaler ét kald pr. GLN- og ChargeTypeCode-kombination pr. dag og præciserer, at kaldgrænsen gælder hele datasættet. Metadata anbefaler også kombinerede GLN- og ChargeTypeCode-filtre.
+- Den konkrete dobbeltstart kom fra både `PriceModel`-konstruktøren og coverets aktivering. De fire parallelle kald øgede belastningen på datasetniveau. Standardpausen på 60 sekunder kunne desuden erstatte en kortere aktiv `Retry-After`.
+- Rettelsen på `vibe/tarifkald-8411bd` samler alle fire tariffer i ét kald med GLN-, ChargeType- og ChargeTypeCode-filtre. Lokale valg kræver den præcise kombination samt ChargeType `D03` og en gyldig periode. Talvalideringen er uændret.
+- Coveraktivering bruger `refreshIfIdle()`, så en igangværende opdatering ikke startes parallelt. Manuel opdatering kan stadig annullere forældede svar. En aktiv `Retry-After` bevares, mens øvrige fejl får 60 sekunders pause og manglende eller ugyldig header ved HTTP 429 får 300 sekunder.
+- Lokale kontroller er bestået med 36 Python-tests og 6 Node-tests. CI og destinationsvalidering af den rettede bygning afventer. Pakkeversionen forbliver `2.0.3`; der er ikke oprettet et nyt tag eller en ny udgivelse.

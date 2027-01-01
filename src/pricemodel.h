@@ -48,6 +48,7 @@ public:
     QString priceArea() const { return m_priceArea; }
 
     Q_INVOKABLE void refresh();
+    Q_INVOKABLE void refreshIfIdle();
     Q_INVOKABLE qreal totalForRecord(const QVariantMap &record) const;
 
 signals:
@@ -63,7 +64,7 @@ signals:
 
 private slots:
     void onSpotReply();
-    void onTariffReply(int index, quint64 generation);
+    void onTariffReply(quint64 generation);
 
 private:
     void setLoading(bool v);
@@ -84,8 +85,8 @@ private:
     qreal getNettarifForHour(const QVariantMap &nettarifC, int hour) const;
     qreal calculateTotalPriceKwh(double spotDkkMwh, int hour) const;
     QString buildSpotUrl() const;
-    QString buildTariffUrl(const QString &gln, const QString &note) const;
-    QVariantMap pickValidRecord(const QJsonArray &records, const QDate &date) const;
+    QString buildTariffUrl() const;
+    QVariantMap pickValidRecord(const QJsonArray &records, const QString &gln, const QString &chargeTypeCode, const QDate &date) const;
 
     static constexpr const char *PRICE_AREA = "DK2";
     static constexpr const char *API_URL = "https://api.energidataservice.dk/dataset/DayAheadPrices";
@@ -111,7 +112,6 @@ private:
 
     QNetworkAccessManager m_nam;
     QList<QNetworkReply*> m_activeReplies;
-    int m_tariffsDone = 0;
     quint64 m_refreshGeneration = 0;
     QTimer m_autoRefresh;
 };
