@@ -8,7 +8,7 @@
 - Sidetallet er dynamisk: morgendagens side og sideindikatoren vises kun, når morgendagens priser findes. Sideprikkerne kan også aktivere en side direkte.
 - `PriceGraph` har fået egenskaben `scrollEnabled`. Den er kun deaktiveret inde i sidevisningen, hvor søjlerne tilpasses sidebredden, så grafens eget rulleområde ikke konkurrerer med sideskiftet. Covervisningen bevarer de oprindelige separate grafer med vandret rulning.
 - Validering: 41 tests i Python og 6 tests i Node.js er bestået. Shellsyntaks, YAML, blokkontrol af QML, SailJail og `git diff --check` er bestået.
-- Bygning og kørsel af QML er ikke udført lokalt, fordi Sailfish SDK ikke findes i sandkassen. CI skal validere begge RPM-arkitekturer.
+- Bygning og kørsel af QML er ikke udført lokalt, fordi Sailfish SDK ikke findes i sandkassen. [CI-run 53170421796](https://github.com/storefyr/Straumr/actions/runs/53170421796) for programcommit `82ffab190ea46e3298d2512dca68df190543428e` er bestået med projektvalidering, 41 tests i Python, 6 tests i Node.js, begge RPM-arkitekturer og pakkeverifikation. Releasejobbet blev korrekt sprunget over, fordi der ikke var et tag.
 - Destinationsvalidering af strygning, sidesnap, sideindikator og visning uden morgendagens priser afventer på Jolla Phone 2026.
 
 ## Historisk checkpoint for Session01spor01
