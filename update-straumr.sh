@@ -2,7 +2,7 @@
 set -eu
 
 REPO="storefyr/Straumr"
-VERSION="${1:-2.0.3}"
+VERSION="${1:-2.0.4}"
 ARCH="${2:-aarch64}"
 
 case "$ARCH" in
