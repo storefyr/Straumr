@@ -130,6 +130,10 @@ qreal PriceModel::calculateTotalPriceKwh(double spotDkkMwh, int hour) const {
 void PriceModel::refresh() {
     qDebug() << "[Straumr] PriceModel::refresh()";
     quint64 generation = ++m_refreshGeneration;
+    const QList<QNetworkReply*> pendingReplies = m_activeReplies;
+    m_activeReplies.clear();
+    for (QNetworkReply *pendingReply : pendingReplies)
+        pendingReply->abort();
     setLoading(true);
     setTotalsValid(false);
     setHasError(false);
@@ -139,6 +143,7 @@ void PriceModel::refresh() {
     QNetworkRequest spotReq(spotUrl);
     spotReq.setRawHeader("Accept", "application/json");
     QNetworkReply *reply = m_nam.get(spotReq);
+    m_activeReplies.append(reply);
     reply->setProperty("refreshGeneration", QVariant::fromValue<qulonglong>(generation));
     armTimeout(reply);
     connect(reply, &QNetworkReply::finished, this, &PriceModel::onSpotReply);
@@ -147,6 +152,7 @@ void PriceModel::refresh() {
 void PriceModel::onSpotReply() {
     QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
     if (!reply) return;
+    m_activeReplies.removeAll(reply);
     reply->deleteLater();
 
     quint64 generation = reply->property("refreshGeneration").toULongLong();
@@ -207,11 +213,26 @@ void PriceModel::onSpotReply() {
     }
     setPrices(priceList);
 
+    if (hasValidTariffCache()) {
+        m_tariffErrors.clear();
+        finishTariffs(generation, false);
+        return;
+    }
+
+    if (m_tariffRetryAfter.isValid() && QDateTime::currentDateTime() < m_tariffRetryAfter) {
+        int seconds = qMax(1, static_cast<int>(QDateTime::currentDateTime().secsTo(m_tariffRetryAfter)));
+        m_tariffErrors.clear();
+        addTariffError(QStringLiteral("Tariffer"), QStringLiteral("midlertidig pause; forsøg igen om %1 sekunder").arg(seconds));
+        finishTariffs(generation, false);
+        return;
+    }
+
     fetchTariffs(generation);
 }
 
 void PriceModel::fetchTariffs(quint64 generation) {
     setTotalsValid(false);
+    m_tariffCacheDate = QDate();
     m_tariffsDone = 0;
     m_tariffErrors.clear();
     m_tariffs.clear();
@@ -231,12 +252,30 @@ void PriceModel::fetchTariffs(quint64 generation) {
         QNetworkRequest tariffReq(tariffUrl);
         tariffReq.setRawHeader("Accept", "application/json");
         QNetworkReply *reply = m_nam.get(tariffReq);
+        m_activeReplies.append(reply);
         reply->setProperty("tariffIndex", i);
         reply->setProperty("tariffName", QString::fromUtf8(reqs[i].name));
         reply->setProperty("refreshGeneration", QVariant::fromValue<qulonglong>(generation));
         armTimeout(reply);
         connect(reply, &QNetworkReply::finished, this, [this, i, generation]() { onTariffReply(i, generation); });
     }
+}
+
+bool PriceModel::hasCompleteTariffs() const {
+    return m_tariffs.contains(QStringLiteral("systemtarif"))
+        && m_tariffs.contains(QStringLiteral("transmission"))
+        && m_tariffs.contains(QStringLiteral("elafgift"))
+        && m_tariffs.value(QStringLiteral("nettarifC")).toMap().size() == 24;
+}
+
+bool PriceModel::hasValidTariffCache() const {
+    return m_tariffCacheDate == QDate::currentDate() && hasCompleteTariffs();
+}
+
+void PriceModel::deferTariffRetry(int seconds) {
+    QDateTime candidate = QDateTime::currentDateTime().addSecs(qMax(1, seconds));
+    if (!m_tariffRetryAfter.isValid() || candidate > m_tariffRetryAfter)
+        m_tariffRetryAfter = candidate;
 }
 
 void PriceModel::addTariffError(const QString &name, const QString &reason) {
@@ -246,6 +285,7 @@ void PriceModel::addTariffError(const QString &name, const QString &reason) {
 void PriceModel::onTariffReply(int index, quint64 generation) {
     QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
     if (!reply) return;
+    m_activeReplies.removeAll(reply);
     reply->deleteLater();
 
     if (generation != m_refreshGeneration)
@@ -255,9 +295,22 @@ void PriceModel::onTariffReply(int index, quint64 generation) {
 
     if (reply->error() != QNetworkReply::NoError) {
         qWarning() << "[Straumr] Tarif" << name << "fejlede:" << reply->errorString();
-        addTariffError(name, reply->property("timedOut").toBool()
-            ? QStringLiteral("tidsgrænsen blev overskredet")
-            : QStringLiteral("netværksfejl"));
+        int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (reply->property("timedOut").toBool()) {
+            addTariffError(name, QStringLiteral("tidsgrænsen blev overskredet"));
+            deferTariffRetry(60);
+        } else if (status == 429) {
+            int retrySeconds = reply->rawHeader("Retry-After").toInt();
+            if (retrySeconds <= 0)
+                retrySeconds = 300;
+            addTariffError(name, QStringLiteral("for mange kald (HTTP 429); forsøg igen om %1 sekunder").arg(retrySeconds));
+            deferTariffRetry(retrySeconds);
+        } else {
+            addTariffError(name, status > 0
+                ? QStringLiteral("HTTP %1").arg(status)
+                : QStringLiteral("netværksfejl"));
+            deferTariffRetry(60);
+        }
     } else {
         QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
         QJsonArray records = doc.object()[QStringLiteral("records")].toArray();
@@ -291,23 +344,21 @@ void PriceModel::onTariffReply(int index, quint64 generation) {
 
     m_tariffsDone++;
     if (m_tariffsDone == 4)
-        finishTariffs(generation);
+        finishTariffs(generation, true);
 }
 
-void PriceModel::finishTariffs(quint64 generation) {
+void PriceModel::finishTariffs(quint64 generation, bool fromNetwork) {
     if (generation != m_refreshGeneration)
         return;
 
-    if (m_tariffErrors.isEmpty()
-            && (!m_tariffs.contains(QStringLiteral("systemtarif"))
-                || !m_tariffs.contains(QStringLiteral("transmission"))
-                || !m_tariffs.contains(QStringLiteral("elafgift"))
-                || m_tariffs.value(QStringLiteral("nettarifC")).toMap().size() != 24)) {
+    if (m_tariffErrors.isEmpty() && !hasCompleteTariffs())
         addTariffError(QStringLiteral("Tariffer"), QStringLiteral("obligatoriske værdier mangler"));
-    }
 
     if (!m_tariffErrors.isEmpty()) {
         qWarning() << "[Straumr] Tariffejl:" << m_tariffErrors;
+        if (fromNetwork)
+            deferTariffRetry(60);
+        m_tariffCacheDate = QDate();
         setTotalsValid(false);
         setPrices(QVariantList());
         setTariffs(QVariantMap());
@@ -319,6 +370,10 @@ void PriceModel::finishTariffs(quint64 generation) {
         emit refreshed();
         return;
     }
+
+    if (fromNetwork)
+        m_tariffCacheDate = QDate::currentDate();
+    m_tariffRetryAfter = QDateTime();
 
     bool hasNettarifC = !m_tariffs.value(QStringLiteral("nettarifC")).toMap().isEmpty();
     qDebug() << "[Straumr] Tariffer klar: system=" << m_tariffs.value(QStringLiteral("systemtarif")).toDouble()

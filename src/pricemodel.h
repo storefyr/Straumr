@@ -2,6 +2,7 @@
 #define PRICEMODEL_H
 
 #include <QObject>
+#include <QList>
 #include <QVariantList>
 #include <QVariantMap>
 #include <QStringList>
@@ -75,8 +76,11 @@ private:
     void setTotalsValid(bool v);
     void armTimeout(QNetworkReply *reply);
     void fetchTariffs(quint64 generation);
-    void finishTariffs(quint64 generation);
+    void finishTariffs(quint64 generation, bool fromNetwork);
     void addTariffError(const QString &name, const QString &reason);
+    bool hasCompleteTariffs() const;
+    bool hasValidTariffCache() const;
+    void deferTariffRetry(int seconds);
     qreal getNettarifForHour(const QVariantMap &nettarifC, int hour) const;
     qreal calculateTotalPriceKwh(double spotDkkMwh, int hour) const;
     QString buildSpotUrl() const;
@@ -102,8 +106,11 @@ private:
     QString m_gridName;
     QString m_priceArea;
     QStringList m_tariffErrors;
+    QDate m_tariffCacheDate;
+    QDateTime m_tariffRetryAfter;
 
     QNetworkAccessManager m_nam;
+    QList<QNetworkReply*> m_activeReplies;
     int m_tariffsDone = 0;
     quint64 m_refreshGeneration = 0;
     QTimer m_autoRefresh;
