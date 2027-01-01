@@ -63,7 +63,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py' -
 
 Resultat for den forbedrede version: **24 tests bestået lokalt**. Testdobbeltgængere for `dconf` og `systemctl` forhindrer skrivning til en rigtig brugerprofil. Dækningen omfatter den præcise destinationsliste, duplikater, tom restliste, brugerdefinerede stier, ugyldig syntaks, ukendte Straumr-stier, I/O-fejl, verifikationsfejl, succesfuld og mislykket gendannelse, resultatlog samt genstart.
 
-Den tidligere version havde 22 beståede tests lokalt og i [CI-run 53046797513](https://github.com/storefyr/Straumr/actions/runs/53046797513). Den forbedrede versions CI-resultat registreres i [STATUS.md](STATUS.md), når kørslen er afsluttet.
+Den tidligere version havde 22 beståede tests lokalt og i [CI-run 53046797513](https://github.com/storefyr/Straumr/actions/runs/53046797513). Den forbedrede version har også bestået 24 tests i [CI-run 53119229752](https://github.com/storefyr/Straumr/actions/runs/53119229752) for programcommit `592938f1437d8a1f467b58c17bea4101b4289f64`.
 
 ## Forbedret hentningskommando
 

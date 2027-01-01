@@ -3,6 +3,7 @@
 ## Gældende checkpoint
 
 - Basis for den aktuelle forbedring: `0daaa32ab00d7ab36811fb5e14f375b685e837ee` på `main`.
+- Programændringernes indskrivning: `592938f1437d8a1f467b58c17bea4101b4289f64`.
 - Arbejdsgren: `vibe/forbedring-fejlhaandtering-8411bd`. Ændringerne er ikke integreret i `main`.
 - Seneste publicerede programmelstand er stadig [v2.0.0](https://github.com/storefyr/Straumr/releases/tag/v2.0.0), offentliggjort 2026-12-31T20:35:03Z. Destinationsvalideringen af denne version på Jolla Phone 2026 var “Alt OK”.
 - Den aktuelle forbedring er ikke destinationsvalideret og er ikke publiceret som en ny version.
@@ -37,8 +38,8 @@
   - QML-blokkontrol, YAML-parse og `git diff --check`.
   - Syntakskontrol af den dokumenterede `mktemp`-kommando.
 - Dconf-testene bruger isolerede `dconf`- og `systemctl`-dobbeltgængere. De omfatter succesfuld og mislykket gendannelse samt kontrol af, at resultatloggen findes før genstart.
-- C++-kompilering og QML-kørsel er ikke udført lokalt, fordi Sailfish-byggesættet ikke findes i sandkassen. Begge RPM-arkitekturer og pakkeverifikationen skal derfor bekræftes i CI.
-- Tarifvalg, generationskontrol, fejlvisning og grafens negativprisforløb kræver ny destinationsvalidering på Jolla Phone 2026. De må ikke betragtes som destinationsbekræftede alene ud fra de lokale kontroller.
+- C++-kompilering og QML-kørsel er ikke udført lokalt, fordi Sailfish-byggesættet ikke findes i sandkassen. [CI-run 53119229752](https://github.com/storefyr/Straumr/actions/runs/53119229752) for programcommit `592938f1437d8a1f467b58c17bea4101b4289f64` er efterfølgende bestået med 24 tests, bygning af både `aarch64` og `armv7hl` samt `verify-packages`. Releasejobbet blev korrekt sprunget over på Pull Request.
+- Tarifvalg, generationskontrol, fejlvisning og grafens negativprisforløb kræver ny destinationsvalidering på Jolla Phone 2026. De må ikke betragtes som destinationsbekræftede alene ud fra CI og de lokale kontroller.
 - [CI-run 53033859140](https://github.com/storefyr/Straumr/actions/runs/53033859140) for `v2.0.0`: historisk bygning og offentliggørelse bestået.
 - [CI-run 53043118292](https://github.com/storefyr/Straumr/actions/runs/53043118292) for Node.js 24-actionopdateringen: historisk bestået uden Node.js 20-advarsler.
 - [CI-run 53050807684](https://github.com/storefyr/Straumr/actions/runs/53050807684) for den gennemførte dconf-ændring: historisk bestået med 22 tests.
@@ -50,7 +51,7 @@
 
 ## Næste realisering
 
-- Gennemfør CI for arbejdsgrenen, inklusive begge RPM-arkitekturer og `verify-packages`.
+- Bevar CI-resultatet for programcommit `592938f` som valideringsgrundlag og kontrollér den efterfølgende dokumentationsindskrivning i CI.
 - Afprøv de nye prisfejlstier, samtidige opdateringer, breddeændringer og negative totalpriser på Jolla Phone 2026 efter integration og installation af en ny version.
 - Validér `softprops/action-gh-release@v3` ved en senere godkendt tagkørsel. Der er ikke oprettet et testtag eller publiceret en testudgivelse.
 - Den forbedrede dconf-version skal kun anvendes efter særskilt vurdering; den allerede gennemførte migration skal ikke gentages.
