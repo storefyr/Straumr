@@ -2,9 +2,9 @@
 
 ## Gældende checkpoint
 
-- Basis for nærværende checkpoint: `f1b076d011c51d165cca0c43f438cbf1a79e7b82` på `main`.
+- Basis for nærværende checkpoint: `b4353fc0af3f0befa4c926288a6769ae0b281a82` på `main`, som også er tagcommit for `v2.0.4`.
 - Seneste integrerede programændring: `f1b076d011c51d165cca0c43f438cbf1a79e7b82`.
-- Integration: [PR #11](https://github.com/storefyr/Straumr/pull/11), [PR #12](https://github.com/storefyr/Straumr/pull/12), [PR #13](https://github.com/storefyr/Straumr/pull/13) og [PR #14](https://github.com/storefyr/Straumr/pull/14) er integreret med rebase. Tidligere integrationshistorik bevares i git-historikken.
+- Integration: [PR #11](https://github.com/storefyr/Straumr/pull/11), [PR #12](https://github.com/storefyr/Straumr/pull/12), [PR #13](https://github.com/storefyr/Straumr/pull/13), [PR #14](https://github.com/storefyr/Straumr/pull/14) og [PR #15](https://github.com/storefyr/Straumr/pull/15) er integreret med rebase. Tidligere integrationshistorik bevares i git-historikken.
 - Den historiske udgivelse [v2.0.0](https://github.com/storefyr/Straumr/releases/tag/v2.0.0) blev offentliggjort 2026-12-31T20:35:03Z. Destinationsvalideringen af denne version på Jolla Phone 2026 var “Alt OK”. Efterfølgende udgivelser findes under [udgivelser](https://github.com/storefyr/Straumr/releases).
 - De integrerede forbedringer kræver destinationsvalidering. Den aktuelle publiceringsstatus fremgår af udgivelsesoversigten.
 - Dconf-oprydningen 2026-12-31 er gennemført med resultatet “Alt OK” for Straumr samt vejr- og kalenderwidgets efter Lipstick-genstart.
@@ -54,7 +54,7 @@
 
 ## Næste realisering
 
-- Afprøv `v2.0.4` på Jolla Phone 2026 efter publicering. Kontrollér ét kombineret tarifkald, én opstartsopdatering, daglig mellemlagring og `Retry-After`.
+- Afprøv den publicerede `v2.0.4` på Jolla Phone 2026. Kontrollér ét kombineret tarifkald, én opstartsopdatering, daglig mellemlagring og `Retry-After`.
 - Afprøv også de tidligere prisfejlstier, coverets versionsvisning, breddeændringer, negative totalpriser og annullering af forældede svar.
 - Releaseaktionens resultat registreres via dynamiske CI-henvisninger, og artefaktkontrolsummer verificeres efter download.
 - Den forbedrede dconf-version skal kun anvendes efter særskilt vurdering; den allerede gennemførte migration skal ikke gentages.
@@ -62,7 +62,7 @@
 ## Afvigelser
 
 - Den forbedrede dconf-version er testet med dobbeltgængere, men ikke kørt på Jolla Phone 2026. Den historiske destinationsvalidering gælder den tidligere scriptversion.
-- Releasevejen valideres gennem tagkørsler. Resultatet for `v2.0.1` er registreret her efter afvist notatredigering; `v2.0.2` og `v2.0.3` har dynamiske CI-henvisninger i udgivelsesnoterne.
+- Releasevejen valideres gennem tagkørsler. Resultatet for `v2.0.1` er registreret her efter afvist notatredigering; `v2.0.2`, `v2.0.3` og `v2.0.4` har dynamiske CI-henvisninger i udgivelsesnoterne.
 - Det forsvundne terminaloutput fra den historiske kørsel er dokumenteret i [DCONF-PLAN.md](DCONF-PLAN.md). Den forbedrede version forebygger tab af resultatoplysninger ved at skrive resultatloggen før genstart.
 
 ## Supplerende prisforbedring
@@ -144,12 +144,19 @@
 
 ## Udgivelse v2.0.4
 
-- Udgivelsesgrundlaget er main-standen `f1b076d011c51d165cca0c43f438cbf1a79e7b82` efter integrationen af PR #14, efterfulgt af versionsbump til `2.0.4`.
+- Udgivelsesgrundlaget er main-standen `f1b076d011c51d165cca0c43f438cbf1a79e7b82` efter integrationen af PR #14, efterfulgt af versionsbump til `2.0.4` i PR #15.
+- Udgivelsen blev publiceret 2027-01-01T15:43:51Z fra tagcommit `b4353fc0af3f0befa4c926288a6769ae0b281a82`.
 - Udgivelsen samler alle fire tariffer i ét kald, forhindrer parallell coveropdatering og bevarer en aktiv `Retry-After`.
 - YAML, RPM-specfil, qmake, opdateringsskript og installationsvejledningen er opdateret til `2.0.4`, så den viste version og pakkeversionen stemmer overens.
-- [PR-CI 53157468097](https://github.com/storefyr/Straumr/actions/runs/53157468097) og [main-CI 53158895002](https://github.com/storefyr/Straumr/actions/runs/53158895002) er bestået med 36 Python-tests, 6 Node-tests, begge RPM-arkitekturer og `verify-packages`.
-- Tagget `v2.0.4` anvendes til publicering først efter bestået pakkeverifikation. Artefakternes kontrolsummer verificeres efter download.
-- Den rettede netværksadfærd kræver destinationsvalidering efter installation.
+- [PR-CI 53159453967](https://github.com/storefyr/Straumr/actions/runs/53159453967), [main-CI 53159863954](https://github.com/storefyr/Straumr/actions/runs/53159863954) og [release-CI 53160280812](https://github.com/storefyr/Straumr/actions/runs/53160280812) er bestået med versionskontrol, 36 Python-tests, 6 Node-tests, begge RPM-arkitekturer og `verify-packages`. Releasejobbet publicerede udgivelsen efter pakkeverifikationen.
+- [Udgivelsessiden](https://github.com/storefyr/Straumr/releases/tag/v2.0.4) indeholder begge artefakter og ændringsnoter med verificeret tag, workflow-revision og CI-henvisning uden uevaluerede udtryk.
+
+| RPM-fil fra v2.0.4 | Størrelse | SHA-256 |
+|--------------------|-----------|---------|
+| `harbour-straumr-2.0.4-1.aarch64.rpm` | 53189 byte | `dedf50a57947ded62b8154d43ca3844c14eec957af95a69ff16a5625aed07e7f` |
+| `harbour-straumr-2.0.4-1.armv7hl.rpm` | 49926 byte | `435988fdef8cac5492a7b84d3b4c4bce2aafcab3c6ef1d63676f95084218b880` |
+
+- Kontrolsummerne og RPM-signaturerne er verificeret efter download fra udgivelsen. Den rettede netværksadfærd kræver destinationsvalidering efter installation.
 
 ## Destinationsfund for v2.0.3 og kombineret tarifkald
 
