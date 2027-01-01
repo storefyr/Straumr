@@ -85,21 +85,46 @@ QString PriceModel::buildSpotUrl() const {
     return url;
 }
 
-QString PriceModel::buildTariffUrl(const QString &gln, const QString &note) const {
+QString PriceModel::buildTariffUrl() const {
     QJsonObject filter;
-    filter[QStringLiteral("GLN_Number")] = gln;
-    filter[QStringLiteral("Note")] = note;
+    filter[QStringLiteral("GLN_Number")] = QJsonArray{
+        QString::fromUtf8(ENERGINET_GLN),
+        QString::fromUtf8(GRID_GLN)
+    };
+    filter[QStringLiteral("ChargeType")] = QJsonArray{QStringLiteral("D03")};
+    filter[QStringLiteral("ChargeTypeCode")] = QJsonArray{
+        QStringLiteral("41000"),
+        QStringLiteral("40000"),
+        QStringLiteral("EA-001"),
+        QStringLiteral("DT_C_01")
+    };
+    QStringList columns{
+        QStringLiteral("GLN_Number"),
+        QStringLiteral("ChargeType"),
+        QStringLiteral("ChargeTypeCode"),
+        QStringLiteral("ValidFrom"),
+        QStringLiteral("ValidTo")
+    };
+    for (int hour = 1; hour <= 24; hour++)
+        columns.append(QStringLiteral("Price%1").arg(hour));
+
     QString url = QString::fromUtf8(PRICELIST_URL);
-    url += QStringLiteral("?filter=") + QString::fromUtf8(QUrl::toPercentEncoding(QString::fromUtf8(QJsonDocument(filter).toJson(QJsonDocument::Compact))));
+    url += QStringLiteral("?end=now&endOffset=P1D");
+    url += QStringLiteral("&filter=") + QString::fromUtf8(QUrl::toPercentEncoding(QString::fromUtf8(QJsonDocument(filter).toJson(QJsonDocument::Compact))));
     url += QStringLiteral("&sort=") + QString::fromUtf8(QUrl::toPercentEncoding(QStringLiteral("ValidFrom desc")));
-    url += QStringLiteral("&limit=10");
+    url += QStringLiteral("&columns=") + QString::fromUtf8(QUrl::toPercentEncoding(columns.join(QStringLiteral(","))));
+    url += QStringLiteral("&limit=0");
     return url;
 }
 
-QVariantMap PriceModel::pickValidRecord(const QJsonArray &records, const QDate &date) const {
+QVariantMap PriceModel::pickValidRecord(const QJsonArray &records, const QString &gln, const QString &chargeTypeCode, const QDate &date) const {
     QString target = date.toString(QStringLiteral("yyyy-MM-dd"));
     for (const auto &val : records) {
         QJsonObject obj = val.toObject();
+        if (obj[QStringLiteral("GLN_Number")].toString() != gln
+                || obj[QStringLiteral("ChargeType")].toString() != QStringLiteral("D03")
+                || obj[QStringLiteral("ChargeTypeCode")].toString() != chargeTypeCode)
+            continue;
         QString from = obj[QStringLiteral("ValidFrom")].toString().left(10);
         QString to = obj[QStringLiteral("ValidTo")].toString().left(10);
         if (from.isEmpty()) from = QStringLiteral("0000-00-00");
@@ -147,6 +172,11 @@ void PriceModel::refresh() {
     reply->setProperty("refreshGeneration", QVariant::fromValue<qulonglong>(generation));
     armTimeout(reply);
     connect(reply, &QNetworkReply::finished, this, &PriceModel::onSpotReply);
+}
+
+void PriceModel::refreshIfIdle() {
+    if (!m_loading)
+        refresh();
 }
 
 void PriceModel::onSpotReply() {
@@ -233,32 +263,18 @@ void PriceModel::onSpotReply() {
 void PriceModel::fetchTariffs(quint64 generation) {
     setTotalsValid(false);
     m_tariffCacheDate = QDate();
-    m_tariffsDone = 0;
     m_tariffErrors.clear();
     m_tariffs.clear();
 
-    struct TariffReq { const char *name; const char *gln; const char *note; };
-    TariffReq reqs[] = {
-        {"Systemtarif", ENERGINET_GLN, "Systemtarif"},
-        {"Transmissions nettarif", ENERGINET_GLN, "Transmissions nettarif"},
-        {"Elafgift", ENERGINET_GLN, "Elafgift"},
-        {"Nettarif C", GRID_GLN, "Nettarif C"},
-    };
-
-    for (int i = 0; i < 4; i++) {
-        QString url = buildTariffUrl(QString::fromUtf8(reqs[i].gln), QString::fromUtf8(reqs[i].note));
-        qDebug() << "[Straumr] Henter tarif" << reqs[i].name << "fra" << reqs[i].gln;
-        QUrl tariffUrl(url);
-        QNetworkRequest tariffReq(tariffUrl);
-        tariffReq.setRawHeader("Accept", "application/json");
-        QNetworkReply *reply = m_nam.get(tariffReq);
-        m_activeReplies.append(reply);
-        reply->setProperty("tariffIndex", i);
-        reply->setProperty("tariffName", QString::fromUtf8(reqs[i].name));
-        reply->setProperty("refreshGeneration", QVariant::fromValue<qulonglong>(generation));
-        armTimeout(reply);
-        connect(reply, &QNetworkReply::finished, this, [this, i, generation]() { onTariffReply(i, generation); });
-    }
+    qDebug() << "[Straumr] Henter fire tariffer med ét kombineret kald";
+    QUrl tariffUrl(buildTariffUrl());
+    QNetworkRequest tariffReq(tariffUrl);
+    tariffReq.setRawHeader("Accept", "application/json");
+    QNetworkReply *reply = m_nam.get(tariffReq);
+    m_activeReplies.append(reply);
+    reply->setProperty("refreshGeneration", QVariant::fromValue<qulonglong>(generation));
+    armTimeout(reply);
+    connect(reply, &QNetworkReply::finished, this, [this, generation]() { onTariffReply(generation); });
 }
 
 bool PriceModel::hasCompleteTariffs() const {
@@ -282,7 +298,7 @@ void PriceModel::addTariffError(const QString &name, const QString &reason) {
     m_tariffErrors.append(QStringLiteral("%1: %2").arg(name, reason));
 }
 
-void PriceModel::onTariffReply(int index, quint64 generation) {
+void PriceModel::onTariffReply(quint64 generation) {
     QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
     if (!reply) return;
     m_activeReplies.removeAll(reply);
@@ -291,60 +307,81 @@ void PriceModel::onTariffReply(int index, quint64 generation) {
     if (generation != m_refreshGeneration)
         return;
 
-    QString name = reply->property("tariffName").toString();
-
+    const QString requestName = QStringLiteral("Fælles tarifkald");
     if (reply->error() != QNetworkReply::NoError) {
-        qWarning() << "[Straumr] Tarif" << name << "fejlede:" << reply->errorString();
+        qWarning() << "[Straumr] Fælles tarifkald fejlede:" << reply->errorString();
         int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (reply->property("timedOut").toBool()) {
-            addTariffError(name, QStringLiteral("tidsgrænsen blev overskredet"));
+            addTariffError(requestName, QStringLiteral("tidsgrænsen blev overskredet"));
             deferTariffRetry(60);
         } else if (status == 429) {
             int retrySeconds = reply->rawHeader("Retry-After").toInt();
             if (retrySeconds <= 0)
                 retrySeconds = 300;
-            addTariffError(name, QStringLiteral("for mange kald (HTTP 429); forsøg igen om %1 sekunder").arg(retrySeconds));
+            addTariffError(requestName, QStringLiteral("for mange kald (HTTP 429); forsøg igen om %1 sekunder").arg(retrySeconds));
             deferTariffRetry(retrySeconds);
         } else {
-            addTariffError(name, status > 0
+            addTariffError(requestName, status > 0
                 ? QStringLiteral("HTTP %1").arg(status)
                 : QStringLiteral("netværksfejl"));
             deferTariffRetry(60);
         }
-    } else {
-        QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
-        QJsonArray records = doc.object()[QStringLiteral("records")].toArray();
-        qDebug() << "[Straumr] Tarif" << name << ":" << records.size() << "records";
-        if (records.isEmpty()) {
-            addTariffError(name, QStringLiteral("svaret indeholder ingen poster"));
-        } else {
-            QVariantMap record = pickValidRecord(records, QDate::currentDate());
-            if (record.isEmpty()) {
-                addTariffError(name, QStringLiteral("ingen tarifperiode er gyldig for den aktuelle dato"));
-            } else if (index < 3) {
-                double value = 0.0;
-                if (!readNumericPrice(record, QStringLiteral("Price1"), &value)) {
-                    addTariffError(name, QStringLiteral("Price1 mangler eller er ikke numerisk"));
-                } else if (index == 0) {
-                    m_tariffs[QStringLiteral("systemtarif")] = value;
-                } else if (index == 1) {
-                    m_tariffs[QStringLiteral("transmission")] = value;
-                } else {
-                    m_tariffs[QStringLiteral("elafgift")] = value;
-                }
-            } else {
-                QVariantMap normalized;
-                if (!normalizeNettarif(record, &normalized))
-                    addTariffError(name, QStringLiteral("Price1 til Price24 skal alle være numeriske"));
-                else
-                    m_tariffs[QStringLiteral("nettarifC")] = normalized;
+        finishTariffs(generation, true);
+        return;
+    }
+
+    QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
+    QJsonArray records = doc.object()[QStringLiteral("records")].toArray();
+    qDebug() << "[Straumr] Modtog" << records.size() << "tarif-records";
+    if (records.isEmpty()) {
+        addTariffError(requestName, QStringLiteral("svaret indeholder ingen poster"));
+        finishTariffs(generation, true);
+        return;
+    }
+
+    struct TariffReq { const char *name; const char *gln; const char *code; };
+    TariffReq reqs[] = {
+        {"Systemtarif", ENERGINET_GLN, "41000"},
+        {"Transmissions nettarif", ENERGINET_GLN, "40000"},
+        {"Elafgift", ENERGINET_GLN, "EA-001"},
+        {"Nettarif C", GRID_GLN, "DT_C_01"},
+    };
+
+    for (int i = 0; i < 4; i++) {
+        const QString name = QString::fromUtf8(reqs[i].name);
+        QVariantMap record = pickValidRecord(
+            records,
+            QString::fromUtf8(reqs[i].gln),
+            QString::fromUtf8(reqs[i].code),
+            QDate::currentDate());
+        if (record.isEmpty()) {
+            addTariffError(name, QStringLiteral("ingen tarifperiode er gyldig for den aktuelle dato"));
+            continue;
+        }
+
+        if (i < 3) {
+            double value = 0.0;
+            if (!readNumericPrice(record, QStringLiteral("Price1"), &value)) {
+                addTariffError(name, QStringLiteral("Price1 mangler eller er ikke numerisk"));
+                continue;
             }
+            if (i == 0)
+                m_tariffs[QStringLiteral("systemtarif")] = value;
+            else if (i == 1)
+                m_tariffs[QStringLiteral("transmission")] = value;
+            else
+                m_tariffs[QStringLiteral("elafgift")] = value;
+        } else {
+            QVariantMap normalized;
+            if (!normalizeNettarif(record, &normalized)) {
+                addTariffError(name, QStringLiteral("Price1 til Price24 skal alle være numeriske"));
+                continue;
+            }
+            m_tariffs[QStringLiteral("nettarifC")] = normalized;
         }
     }
 
-    m_tariffsDone++;
-    if (m_tariffsDone == 4)
-        finishTariffs(generation, true);
+    finishTariffs(generation, true);
 }
 
 void PriceModel::finishTariffs(quint64 generation, bool fromNetwork) {
@@ -356,7 +393,8 @@ void PriceModel::finishTariffs(quint64 generation, bool fromNetwork) {
 
     if (!m_tariffErrors.isEmpty()) {
         qWarning() << "[Straumr] Tariffejl:" << m_tariffErrors;
-        if (fromNetwork)
+        if (fromNetwork && (!m_tariffRetryAfter.isValid()
+                || m_tariffRetryAfter <= QDateTime::currentDateTime()))
             deferTariffRetry(60);
         m_tariffCacheDate = QDate();
         setTotalsValid(false);

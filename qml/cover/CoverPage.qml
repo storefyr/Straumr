@@ -82,7 +82,7 @@ CoverBackground {
 
     onStatusChanged: {
         if (status === Cover.Activating)
-            priceModel.refresh()
+            priceModel.refreshIfIdle()
     }
 
     CoverActionList {
