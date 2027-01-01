@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QVariantList>
 #include <QVariantMap>
+#include <QStringList>
 #include <QTimer>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -58,7 +59,7 @@ signals:
 
 private slots:
     void onSpotReply();
-    void onTariffReply(int index);
+    void onTariffReply(int index, quint64 generation);
 
 private:
     void setLoading(bool v);
@@ -68,8 +69,9 @@ private:
     void setTariffs(const QVariantMap &v);
     void setCurrentPrice(const QVariantMap &v);
     void setCurrentTotalKwh(qreal v);
-    void fetchTariffs();
-    void finishTariffs();
+    void fetchTariffs(quint64 generation);
+    void finishTariffs(quint64 generation);
+    void addTariffError(const QString &name, const QString &reason);
     qreal getNettarifForHour(const QVariantMap &nettarifC, int hour) const;
     qreal calculateTotalPriceKwh(double spotDkkMwh, int hour) const;
     QString buildSpotUrl() const;
@@ -93,9 +95,11 @@ private:
     QString m_errorMessage;
     QString m_gridName;
     QString m_priceArea;
+    QStringList m_tariffErrors;
 
     QNetworkAccessManager m_nam;
     int m_tariffsDone = 0;
+    quint64 m_refreshGeneration = 0;
     QTimer m_autoRefresh;
 };
 

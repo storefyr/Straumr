@@ -8,13 +8,14 @@ Item {
     property real priceDkkMwh: 0
     property real totalPriceKwh: 0
     property bool showTotal: false
+    property bool hasPrice: false
     property string timeLabel: ""
     property bool loading: false
     property bool hasError: false
     property string errorText: ""
     property int fontSize: Theme.fontSizeExtraLarge
 
-    readonly property bool showTotalPrice: root.showTotal && root.totalPriceKwh > 0
+    readonly property bool showTotalPrice: root.showTotal && root.hasPrice && root.totalPriceKwh > 0
     readonly property int displayLevel: root.showTotalPrice
         ? PF.totalPriceLevel(root.totalPriceKwh)
         : PF.priceLevel(root.priceDkkMwh)
@@ -54,6 +55,8 @@ Item {
                     return qsTr("Henter priser\u2026")
                 if (root.hasError)
                     return qsTr("Kunne ikke hente priser")
+                if (!root.hasPrice)
+                    return qsTr("Ingen aktuel pris")
                 if (root.showTotalPrice)
                     return PF.formatTotalKr(root.totalPriceKwh) + " kr/kWh"
                 return PF.formatOre(root.priceDkkMwh) + " \u00f8re/kWh"
@@ -80,7 +83,7 @@ Item {
         }
 
         Label {
-            visible: !root.loading && !root.hasError && root.timeLabel !== ""
+            visible: !root.loading && !root.hasError && root.hasPrice && root.timeLabel !== ""
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             color: Theme.secondaryHighlightColor
@@ -89,7 +92,7 @@ Item {
         }
 
         Rectangle {
-            visible: !root.loading && !root.hasError
+            visible: !root.loading && !root.hasError && root.hasPrice
             width: Theme.itemSizeSmall
             height: Theme.paddingMedium
             anchors.horizontalCenter: parent.horizontalCenter
@@ -98,7 +101,7 @@ Item {
         }
 
         Label {
-            visible: !root.loading && !root.hasError
+            visible: !root.loading && !root.hasError && root.hasPrice
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             color: root.levelColor

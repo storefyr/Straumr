@@ -174,33 +174,88 @@ if command -v sha256sum >/dev/null 2>&1; then
     sha256sum "$BACKUP_FILE"
 fi
 
+RESULT_FILE="$HOME/straumr-dconf-result-$(date +%Y%m%dT%H%M%S).log"
+
+rollback() {
+    printf 'Forsøger at gendanne den oprindelige dconf-værdi.\n' >&2
+    if ! dconf write "$KEY" "$CURRENT"; then
+        printf 'FEJL: Gendannelsesskrivningen mislykkedes.\n' >&2
+        return 1
+    fi
+    if ! RESTORED=$(dconf read "$KEY"); then
+        printf 'FEJL: Den gendannede værdi kunne ikke læses.\n' >&2
+        return 1
+    fi
+    if [ "$RESTORED" != "$CURRENT" ]; then
+        printf 'FEJL: Den gendannede værdi afviger fra originalen.\n' >&2
+        return 1
+    fi
+    printf 'Den oprindelige værdi er gendannet og verificeret.\n' >&2
+}
+
+fail_after_write() {
+    printf 'FEJL: %s\n' "$1" >&2
+    if rollback; then
+        printf 'Ingen Lipstick-genstart udført.\n' >&2
+    else
+        printf 'FEJL: Rollback kunne ikke verificeres. Backup findes i %s\n' "$BACKUP_FILE" >&2
+    fi
+    exit 1
+}
+
+write_result() {
+    if [ -e "$RESULT_FILE" ]; then
+        printf 'FEJL: Resultatfilen findes allerede: %s\n' "$RESULT_FILE" >&2
+        return 1
+    fi
+    if ! (umask 077; set -C; {
+        printf 'Resultat: dconf opdateret og verificeret\n'
+        printf 'Backup: %s\n' "$BACKUP_FILE"
+        printf 'Fjernede poster: %s\n' "$MATCH_COUNT"
+        printf 'Ny værdi: %s\n' "$NEW_VALUE"
+        if command -v sha256sum >/dev/null 2>&1; then
+            printf 'Backup SHA-256: '
+            sha256sum "$BACKUP_FILE" | awk '{print $1}'
+        fi
+    } > "$RESULT_FILE"); then
+        printf 'FEJL: Resultatloggen kunne ikke oprettes: %s\n' "$RESULT_FILE" >&2
+        return 1
+    fi
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$RESULT_FILE"
+    fi
+    printf 'Resultatlog: %s\n' "$RESULT_FILE"
+}
+
 if ! dconf write "$KEY" "$NEW_VALUE"; then
     printf 'FEJL: dconf-skrivning mislykkedes. Backup findes i %s\n' "$BACKUP_FILE" >&2
     exit 1
 fi
 
 if ! VERIFY=$(dconf read "$KEY"); then
-    printf 'FEJL: Den nye værdi kunne ikke læses. Backup findes i %s\n' "$BACKUP_FILE" >&2
-    exit 1
+    fail_after_write "Den nye værdi kunne ikke læses"
 fi
 
 printf '%s\n' "$VERIFY" > "$TMP_DIR/verify-input"
 if ! parse_list "$TMP_DIR/verify-input" > "$TMP_DIR/verified"; then
-    printf 'FEJL: Den nye værdi kunne ikke verificeres. Backup findes i %s\n' "$BACKUP_FILE" >&2
-    exit 1
+    fail_after_write "Den nye værdi kunne ikke fortolkes efter skrivning"
 fi
 
 if ! cmp -s "$TMP_DIR/remaining" "$TMP_DIR/verified"; then
-    printf 'FEJL: Verifikationen afviger fra det forventede resultat. Backup findes i %s\n' "$BACKUP_FILE" >&2
-    exit 1
+    fail_after_write "Verifikationen afviger fra det forventede resultat"
 fi
 
 printf 'dconf er opdateret og verificeret. Fjernede poster: %s.\n' "$MATCH_COUNT"
 
+if ! write_result; then
+    printf 'FEJL: dconf er ændret og verificeret, men resultatloggen mangler. Backup findes i %s. Lipstick genstartes ikke automatisk.\n' "$BACKUP_FILE" >&2
+    exit 1
+fi
+
 if [ "$RESTART" -eq 1 ]; then
     printf 'Genstarter Lipstick. Skærmen kan blinke kort.\n'
     if ! systemctl --user restart lipstick; then
-        printf 'FEJL: Lipstick kunne ikke genstartes. dconf er ændret; backup findes i %s\n' "$BACKUP_FILE" >&2
+        printf 'FEJL: Lipstick kunne ikke genstartes. dconf er ændret og verificeret; resultatlog findes i %s og backup i %s\n' "$RESULT_FILE" "$BACKUP_FILE" >&2
         exit 1
     fi
     printf 'Lipstick er genstartet.\n'
@@ -208,4 +263,4 @@ else
     printf 'Lipstick er ikke genstartet. Genstart med: systemctl --user restart lipstick\n'
 fi
 
-printf 'Færdig. Backup findes i %s\n' "$BACKUP_FILE"
+printf 'Færdig. Backup findes i %s\nResultatlog findes i %s\n' "$BACKUP_FILE" "$RESULT_FILE"

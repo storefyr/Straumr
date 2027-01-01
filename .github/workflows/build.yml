@@ -107,7 +107,7 @@ jobs:
           fetch-depth: 0
 
       - name: Build
-        uses: coderus/github-sfos-build@master
+        uses: coderus/github-sfos-build@7f0423ce7ad045b50e2d1b8926734fc9cd1e9a7c
         with:
           release: ${{ env.RELEASE }}
           arch: ${{ matrix.arch }}
@@ -118,10 +118,47 @@ jobs:
           name: rpms-${{ matrix.arch }}
           path: RPMS/*.rpm
 
+  verify-packages:
+    name: Verify RPM packages
+    runs-on: ubuntu-latest
+    needs: [build]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download all RPMs
+        uses: actions/download-artifact@v8
+        with:
+          path: rpms
+          merge-multiple: true
+
+      - name: Validate RPM names and signatures
+        run: |
+          python3 - <<'EOF'
+          from pathlib import Path
+          import re
+
+          packaging = Path('rpm/harbour-straumr.yaml').read_text(encoding='utf-8')
+          match = re.search(r'^Version:\s*(\S+)\s*$', packaging, re.M)
+          assert match, 'Version missing from rpm/harbour-straumr.yaml'
+          version = match.group(1)
+          expected = {
+              f'harbour-straumr-{version}-1.aarch64.rpm',
+              f'harbour-straumr-{version}-1.armv7hl.rpm',
+          }
+          paths = sorted(Path('rpms').rglob('*.rpm'))
+          names = [path.name for path in paths]
+          assert len(paths) == 2 and set(names) == expected, (names, sorted(expected))
+          for path in paths:
+              with path.open('rb') as handle:
+                  magic = handle.read(4)
+              assert magic == b'\xed\xab\xee\xdb', f'{path}: invalid RPM magic'
+              print(f'{path.name}: OK ({path.stat().st_size} byte)')
+          EOF
+
   release:
     name: Create GitHub Release
     runs-on: ubuntu-latest
-    needs: [build]
+    needs: [verify-packages]
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: write

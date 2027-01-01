@@ -9,6 +9,8 @@ Straumr er programmel til Sailfish OS på Jolla Phone 2026. Straumr viser aktuel
 - Automatisk opdatering hvert 15. minut samt manuel opdatering
 - SailJail med Internet som eneste tilladelse
 - Fælles datamodel for alle visninger
+- Eksplicitte fejltilstande ved manglende priser eller tariffer
+- Beskyttelse mod at ældre netværkssvar overskriver en nyere opdatering
 
 ## Prisberegning
 
@@ -16,7 +18,7 @@ Straumr viser samlet elpris for DK2 inklusive nettarif, Energinet-tariffer, elaf
 
 `(spot + nettarif(tid) + systemtarif + transmissionsnettarif + elafgift) × 1,25`
 
-Elselskabstillæg, netabo og effektabonnement er ikke medregnet.
+Elselskabstillæg, netabo og effektabonnement er ikke medregnet. Der vælges kun en tarifpost, hvis gyldighedsperiode omfatter den aktuelle dato. Manglende eller ugyldige tariffer giver en fejlmeddelelse i stedet for en totalpris beregnet med stille nulværdier. En manglende aktuel pris vises ikke som en gratis pris.
 
 ## Datakilder
 
@@ -39,7 +41,7 @@ qml/
 └── js/PriceUtils.js
 ```
 
-`PriceModel` er en C++-model, som ejer datahentning, tariffer og totalprisberegning. Alle visninger tilgår samme modelinstans. Grafens totalpriser beregnes gennem `PriceModel.totalForRecord`.
+`PriceModel` er en C++-model, som ejer datahentning, tariffer og totalprisberegning. Alle visninger tilgår samme modelinstans. Hver opdatering har et generationsnummer, så forsinkede svar fra ældre opdateringer ignoreres. Grafens totalpriser beregnes gennem `PriceModel.totalForRecord`; grafen genberegner søjlebredden ved ændringer og bruger et fælles minimum- og maksimuminterval med nulpunktslinje, så negative totalpriser vises korrekt.
 
 `PriceUtils.js` indeholder udelukkende formatering, prisniveauer og datohjælpere til visningen.
 
@@ -79,7 +81,7 @@ pkcon install local ~/Downloads/harbour-straumr-*-1.aarch64.rpm
 
 Åbn `harbour-straumr.pro` i Sailfish SDK, vælg et byggesæt og byg projektet. Til Jolla Phone 2026 anvendes et `aarch64`-byggesæt.
 
-CI validerer projektfilerne og bygger RPM-pakker til `aarch64` og `armv7hl`. En udgivelse oprettes ved mærkning med `v*`.
+CI validerer projektfilerne og bygger RPM-pakker til `aarch64` og `armv7hl`. Jobbet `verify-packages` henter begge artefakter og kontrollerer filnavne samt RPM-signatur uden at publicere noget. Sailfish-buildaktionen er pinnet til commit `7f0423ce7ad045b50e2d1b8926734fc9cd1e9a7c`. En udgivelse oprettes først efter pakkeverifikationen ved mærkning med `v*`. Selve releaseaktionen er stadig afhængig af en efterfølgende tagkørsel for endelig validering.
 
 ## Status
 

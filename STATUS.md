@@ -2,46 +2,61 @@
 
 ## Gældende checkpoint
 
-- Basis for oprydningen: `edb418d` på `main`.
-- Programændringer: `9c171141b9ff00d66d0973bf0624e147d4270fdc`.
-- Udgivet programmelstand og mærkning `v2.0.0`: `a09f86974c77b6d6315b86e3448b51dc561fe061`.
-- Udgivelse: [v2.0.0](https://github.com/storefyr/Straumr/releases/tag/v2.0.0), offentliggjort 2026-12-31T20:35:03Z.
-- Destinationsvalidering af programmet på Jolla Phone 2026: “Alt OK”.
-- Dconf-oprydning 2026-12-31: gennemført med resultatet “Alt OK” for Straumr samt vejr- og kalenderwidgets efter Lipstick-genstart.
-- Endelig widgetliste: kun vejr og kalender i deres oprindelige rækkefølge.
-- Backup: `/home/defaultuser/straumr-dconf-backup-20261231T232455.ini`, rettigheder `600`.
-- Backup-SHA-256: `4f7f7f9af2af241603e6a0acccea346b2d21ea0e4fc7080ddd6f491c7e8e6f6e`.
-- Lipstick-status efter genstart: `active`.
-- `cleanup-straumr-dconf.sh`: 22 tests bestået, placeret uden for RPM-pakken.
+- Basis for den aktuelle forbedring: `0daaa32ab00d7ab36811fb5e14f375b685e837ee` på `main`.
+- Arbejdsgren: `vibe/forbedring-fejlhaandtering-8411bd`. Ændringerne er ikke integreret i `main`.
+- Seneste publicerede programmelstand er stadig [v2.0.0](https://github.com/storefyr/Straumr/releases/tag/v2.0.0), offentliggjort 2026-12-31T20:35:03Z. Destinationsvalideringen af denne version på Jolla Phone 2026 var “Alt OK”.
+- Den aktuelle forbedring er ikke destinationsvalideret og er ikke publiceret som en ny version.
+- Dconf-oprydningen 2026-12-31 er gennemført med resultatet “Alt OK” for Straumr samt vejr- og kalenderwidgets efter Lipstick-genstart.
+- Verificeret widgetliste efter den gennemførte oprydning: kun vejr og kalender i deres oprindelige rækkefølge.
+- Historisk backup: `/home/defaultuser/straumr-dconf-backup-20261231T232455.ini`, rettigheder `600`, SHA-256 `4f7f7f9af2af241603e6a0acccea346b2d21ea0e4fc7080ddd6f491c7e8e6f6e`.
+- Lipstick-status efter den gennemførte genstart: `active`.
+- Den forbedrede `cleanup-straumr-dconf.sh` har SHA-256 `3c162213b67a462593c8d0002f6b945ae2519aa90295181e6ad52f8d633211e6` og 24 beståede lokale tests. Denne scriptversion er ikke kørt på destinationen.
 
 ## Realiserede beslutninger
 
 - Den mislykkede begivenhedsvisningswidget og tilhørende fejlsøgningsspor er fjernet fra projektets gældende tilstand.
 - `PriceModel` ejer datahentning og totalprisberegning. `PriceUtils.js` indeholder kun visningshjælpere.
-- Opdateringsskriptet opgraderer uden forudgående afinstallation og ændrer ikke dconf.
-- CI-actions anvender Node.js 24 gennem `actions/checkout@v7`, `actions/upload-artifact@v7`, `actions/download-artifact@v8` og `softprops/action-gh-release@v3`.
-- Den bekræftede dconf-rest er fjernet med det separate script. Vejr, kalender og deres rækkefølge er bevaret.
+- Tarifvalg accepterer kun en post med en gyldighedsperiode, som omfatter den aktuelle dato. Der er ingen fallback til den første post i et sorteret svar.
+- Systemtarif, transmissionsnettarif og elafgift kræver en numerisk `Price1`. Nettarif C kræver numeriske `Price1` til `Price24`.
+- Netværksfejl, tomme tariffsvar, manglende gyldig periode og ugyldige prisfelter giver en eksplicit dansk fejltilstand. Prisdata og aktuel totalpris ryddes, så en delvis beregning ikke præsenteres som gyldig.
+- Hver opdatering tildeles et generationsnummer. Forsinkede spot- og tariffsvar fra ældre generationer ignoreres.
+- En manglende eller ugyldig aktuel pris giver en fejlmeddelelse. `PriceDisplay` viser hverken `0 øre/kWh`, totalpris eller prisniveau uden en aktuel pris.
+- `PriceGraph` genberegner søjlebredden ved pris-, bredde- og marginændringer. Minimum, maksimum og nulpunktslinje håndterer både positive og negative totalpriser.
+- Dconf-scriptet gendanner og verificerer originalværdien ved fejl i læsning, fortolkning eller semantisk verifikation efter skrivning. Backup bevares ved mislykket gendannelse.
+- Dconf-scriptet skriver en adgangskontrolleret resultatlog før Lipstick-genstart. En genstartsfejl efter en verificeret skrivning udløser ikke automatisk gendannelse.
+- Den dokumenterede hentningskommando bruger `mktemp` og oprydning med `trap` i stedet for en fast delt sti.
+- CI har et `verify-packages`-job, som henter begge RPM-artefakter og kontrollerer forventede filnavne og RPM-signatur uden publicering. Releasejobbet afhænger af denne verifikation.
+- `coderus/github-sfos-build` er pinnet til commit `7f0423ce7ad045b50e2d1b8926734fc9cd1e9a7c`.
 
 ## Validering
 
-- Programmets destinationsvalidering på Jolla Phone 2026: “Alt OK”.
-- Dconf-oprydningens destinationsvalidering: “Alt OK” for Straumr samt vejr- og kalenderwidgets.
-- 22 tests af `cleanup-straumr-dconf.sh` med isolerede `dconf`- og `systemctl`-dobbeltgængere: bestået lokalt og i [CI-run 53046797513](https://github.com/storefyr/Straumr/actions/runs/53046797513).
-- Den samlede kommando med kontrolsumkontrol, backup, oprydning, genstart og automatisk slutfremvisning: verificeret med testdobbeltgængere og derefter gennemført på destinationen.
-- [CI-run 53033859140](https://github.com/storefyr/Straumr/actions/runs/53033859140) for `v2.0.0`: bygning og offentliggørelse bestået.
-- [CI-run 53043118292](https://github.com/storefyr/Straumr/actions/runs/53043118292) for Node.js 24-actionopdateringen: bestået uden Node.js 20-advarsler.
-- Dconf-ændringens samlede validering har [pull request #4](https://github.com/storefyr/Straumr/pull/4) som valideringsgrundlag.
-- Terminalens uddata forsvandt ved genstart. Aktuel liste, backup-sti, rettigheder, kontrolsum og Lipstick-status blev efterfølgende genetableret med skrivebeskyttede kommandoer.
+- Følgende lokale kontroller er bestået for den aktuelle arbejdsgren:
+  - `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py' -v`: **24 tests bestået**.
+  - `sh -n cleanup-straumr-dconf.sh` og `sh -n update-straumr.sh`.
+  - `node --check qml/js/PriceUtils.js`.
+  - QML-blokkontrol, YAML-parse og `git diff --check`.
+  - Syntakskontrol af den dokumenterede `mktemp`-kommando.
+- Dconf-testene bruger isolerede `dconf`- og `systemctl`-dobbeltgængere. De omfatter succesfuld og mislykket gendannelse samt kontrol af, at resultatloggen findes før genstart.
+- C++-kompilering og QML-kørsel er ikke udført lokalt, fordi Sailfish-byggesættet ikke findes i sandkassen. Begge RPM-arkitekturer og pakkeverifikationen skal derfor bekræftes i CI.
+- Tarifvalg, generationskontrol, fejlvisning og grafens negativprisforløb kræver ny destinationsvalidering på Jolla Phone 2026. De må ikke betragtes som destinationsbekræftede alene ud fra de lokale kontroller.
+- [CI-run 53033859140](https://github.com/storefyr/Straumr/actions/runs/53033859140) for `v2.0.0`: historisk bygning og offentliggørelse bestået.
+- [CI-run 53043118292](https://github.com/storefyr/Straumr/actions/runs/53043118292) for Node.js 24-actionopdateringen: historisk bestået uden Node.js 20-advarsler.
+- [CI-run 53050807684](https://github.com/storefyr/Straumr/actions/runs/53050807684) for den gennemførte dconf-ændring: historisk bestået med 22 tests.
 
-| RPM-fil | SHA-256 |
+| Historisk RPM-fil fra v2.0.0 | SHA-256 |
 |---------|---------|
 | `harbour-straumr-2.0.0-1.aarch64.rpm` | `ec557730f5d5d05d30ba13a4e0c389ed85f6395ffd9f7a1a7209ac107bcd8853` |
 | `harbour-straumr-2.0.0-1.armv7hl.rpm` | `ea6fa1f752556f1c3b79808f386edfb82f1eab3cc21256665f00aa6afbe9b095` |
 
 ## Næste realisering
 
-- Ingen kendte programmel-, dconf- eller destinationsmæssige restpunkter. [Pull request #4](https://github.com/storefyr/Straumr/pull/4) udgør validations- og integrationsgrundlaget for den gennemførte dconf-ændring.
+- Gennemfør CI for arbejdsgrenen, inklusive begge RPM-arkitekturer og `verify-packages`.
+- Afprøv de nye prisfejlstier, samtidige opdateringer, breddeændringer og negative totalpriser på Jolla Phone 2026 efter integration og installation af en ny version.
+- Validér `softprops/action-gh-release@v3` ved en senere godkendt tagkørsel. Der er ikke oprettet et testtag eller publiceret en testudgivelse.
+- Den forbedrede dconf-version skal kun anvendes efter særskilt vurdering; den allerede gennemførte migration skal ikke gentages.
 
 ## Afvigelser
 
-- Ingen åbne afvigelser. Det forsvundne terminaloutput er erstattet af verificerede backup- og tilstandsoplysninger som dokumenteret i [DCONF-PLAN.md](DCONF-PLAN.md).
+- Den forbedrede dconf-version er testet med dobbeltgængere, men ikke kørt på Jolla Phone 2026. Den historiske destinationsvalidering gælder den tidligere scriptversion.
+- Den nye releasevej er delvist valideret gennem `verify-packages`; selve publiceringsaktionen er først valideret ved en tagkørsel.
+- Det forsvundne terminaloutput fra den historiske kørsel er dokumenteret i [DCONF-PLAN.md](DCONF-PLAN.md). Den forbedrede version forebygger tab af resultatoplysninger ved at skrive resultatloggen før genstart.
