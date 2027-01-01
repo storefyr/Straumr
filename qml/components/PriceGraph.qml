@@ -7,6 +7,7 @@ Item {
 
     property var prices: []
     property bool showNowLine: true
+    property bool scrollEnabled: true
     property real barWidth: 0
     property real graphPadding: Theme.paddingMedium
 
@@ -39,7 +40,8 @@ Item {
 
     function updateBarWidth() {
         var n = prices.length > 0 ? prices.length : 96
-        barWidth = Math.max(8, (root.width - 2 * graphPadding) / n)
+        var availableWidth = Math.max(1, root.width - 2 * graphPadding)
+        barWidth = root.scrollEnabled ? Math.max(8, availableWidth / n) : availableWidth / n
         if (canvas)
             canvas.requestPaint()
     }
@@ -72,8 +74,11 @@ Item {
     SilicaFlickable {
         id: flickable
         anchors.fill: parent
-        contentWidth: Math.max(root.width, prices.length * root.barWidth + 2 * root.graphPadding)
+        contentWidth: root.scrollEnabled
+            ? Math.max(root.width, prices.length * root.barWidth + 2 * root.graphPadding)
+            : root.width
         flickableDirection: Flickable.HorizontalFlick
+        interactive: root.scrollEnabled
 
         Canvas {
             id: canvas
@@ -183,5 +188,6 @@ Item {
     onPricesChanged: updateBarWidth()
     onWidthChanged: updateBarWidth()
     onGraphPaddingChanged: updateBarWidth()
+    onScrollEnabledChanged: updateBarWidth()
     Component.onCompleted: updateBarWidth()
 }

@@ -58,6 +58,7 @@ jobs:
           node tests/test_price_utils.js
           sh -n update-straumr.sh
           sh -n cleanup-straumr-dconf.sh
+          sh -n validate-straumr-destination.sh
 
       - name: Test projektets regressionssuite
         run: |
