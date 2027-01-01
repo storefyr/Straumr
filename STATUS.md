@@ -69,4 +69,6 @@
 - `PriceModel.totalsValid` er kun sand efter validerede tariffer. Grafer og aktuel totalpris skjules under opdatering og ved fejl, og `totalForRecord` afviser beregning uden gyldige tariffer eller med ugyldige timefelter og prisfelter.
 - Hvert spotsvar og tariffsvar har en tidsgrænse på 20 sekunder. Overskridelse af tidsgrænsen rapporteres som en dansk fejl i stedet for at efterlade opdateringen hængende.
 - Grafens aktuelle markering vælger nu den seneste time før nu i stedet for den første fremtidige time. Beregningen er flyttet til `PriceUtils.js` og dækket af seks Node-tests.
-- Lokale kontroller af QML, JavaScript, shell og dconf er bestået med 24 dconf-tests og seks Node-tests. Destinationsvalidering af tidsgrænsen, gyldighedstilstanden og den rettede tidsmarkering afventer.
+- Lokale kontroller af QML, JavaScript, shell og dconf er bestået med 24 dconf-tests og seks Node-tests.
+- [CI-run 53126338566](https://github.com/storefyr/Straumr/actions/runs/53126338566) for programcommit `40b3310fb6905b75f6b50a9c0fccc14dfa87b3ed` er bestået med begge RPM-arkitekturer, Node-testene og `verify-packages`. Releasejobbet blev korrekt sprunget over.
+- Destinationsvalidering af tidsgrænsen, gyldighedstilstanden og den rettede tidsmarkering afventer.
