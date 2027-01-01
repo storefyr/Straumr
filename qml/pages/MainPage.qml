@@ -41,28 +41,9 @@ Page {
                 }
             }
 
-            SectionHeader {
-                text: qsTr("I dag (") + priceModel.priceArea + qsTr(")")
-            }
-
-            PriceGraph {
+            PriceGraphPager {
                 width: parent.width
-                height: 180
-                prices: priceModel.todayPrices
-                showNowLine: true
-            }
-
-            SectionHeader {
-                text: qsTr("I morgen (") + priceModel.priceArea + qsTr(")")
-                visible: priceModel.tomorrowPrices.length > 0
-            }
-
-            PriceGraph {
-                width: parent.width
-                height: 180
-                prices: priceModel.tomorrowPrices
-                showNowLine: false
-                visible: priceModel.tomorrowPrices.length > 0
+                height: 280
             }
 
             Label {

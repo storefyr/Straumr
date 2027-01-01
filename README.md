@@ -4,7 +4,7 @@ Straumr er programmel til Sailfish OS på Jolla Phone 2026. Straumr viser aktuel
 
 ## Funktioner
 
-- Hovedside med aktuel totalpris og grafer for i dag og i morgen
+- Hovedside med aktuel totalpris og strygbare grafer for i dag og i morgen
 - Covervisning med aktuel totalpris og samme prisgrafer
 - Automatisk opdatering hvert 15. minut samt manuel opdatering
 - SailJail med Internet som eneste tilladelse
@@ -44,10 +44,13 @@ qml/
 ├── pages/MainPage.qml
 ├── components/PriceDisplay.qml
 ├── components/PriceGraph.qml
+├── components/PriceGraphPager.qml
 └── js/PriceUtils.js
 ```
 
 `PriceModel` er en C++-model, som ejer datahentning, tariffer og totalprisberegning. Alle visninger tilgår samme modelinstans. Hver opdatering har et generationsnummer, så forsinkede svar fra ældre opdateringer ignoreres. Egenskaben `totalsValid` er kun sand efter validerede tariffer; grafer og aktuel totalpris skjules derfor under opdatering og ved fejl. Hvert netværkssvar har en tidsgrænse på 20 sekunder. Grafens totalpriser beregnes gennem `PriceModel.totalForRecord`; grafen genberegner søjlebredden ved ændringer, markerer den seneste time før nu og bruger et fælles minimum- og maksimuminterval med nulpunktslinje, så negative totalpriser vises korrekt.
+
+`PriceGraphPager` samler graferne for i dag og i morgen i en vandret sidevisning på hovedsiden. Strygning skifter side med fast sidesnap, og sideprikkerne viser samtidig den aktive graf. Når morgendagens priser mangler, reduceres visningen til én side. Inde i sidevisningen deaktiveres grafens egen vandrette rulning, så bevægelsen ikke opfanges af to konkurrerende rulleområder. Covervisningen bevarer de separate grafer.
 
 `PriceUtils.js` indeholder udelukkende formatering, prisniveauer, datohjælpere og beregning af den aktuelle tidsmarkering til visningen.
 

@@ -13,6 +13,7 @@ DISTFILES += qml/harbour-straumr.qml \
     qml/js/PriceUtils.js \
     qml/components/PriceDisplay.qml \
     qml/components/PriceGraph.qml \
+    qml/components/PriceGraphPager.qml \
     rpm/harbour-straumr.spec \
     harbour-straumr.desktop
 
@@ -28,6 +29,7 @@ OTHER_FILES += README.md \
     tests/test_price_utils.js \
     tests/test_version_display.py \
     tests/test_tariff_cache.py \
+    tests/test_graph_pager.py \
     rpm/harbour-straumr.spec \
     rpm/harbour-straumr.yaml \
     update-straumr.sh

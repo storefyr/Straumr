@@ -1,6 +1,17 @@
-# Status for Session01spor01
+# Status for Straumr
 
-## Gældende checkpoint
+## Gældende checkpoint for Session02spor01
+
+- Charge: Frembring forskellige grafvisninger, der kan skiftes mellem ved at stryge til siderne.
+- Arbejdsgrundlag: `6bba8ae9713208e258ca85f690adfbb36e8228c8` på `main`.
+- `PriceGraphPager` samler graferne for i dag og i morgen på hovedsiden i en vandret `ListView` med `SnapOneItem`, fuld sidebredde og fast sidesnap. Sideprikker og en dansk strygevejledning viser den aktive side.
+- Sidetallet er dynamisk: morgendagens side og sideindikatoren vises kun, når morgendagens priser findes. Sideprikkerne kan også aktivere en side direkte.
+- `PriceGraph` har fået egenskaben `scrollEnabled`. Den er kun deaktiveret inde i sidevisningen, hvor søjlerne tilpasses sidebredden, så grafens eget rulleområde ikke konkurrerer med sideskiftet. Covervisningen bevarer de oprindelige separate grafer med vandret rulning.
+- Validering: 41 tests i Python og 6 tests i Node.js er bestået. Shellsyntaks, YAML, blokkontrol af QML, SailJail og `git diff --check` er bestået.
+- Bygning og kørsel af QML er ikke udført lokalt, fordi Sailfish SDK ikke findes i sandkassen. CI skal validere begge RPM-arkitekturer.
+- Destinationsvalidering af strygning, sidesnap, sideindikator og visning uden morgendagens priser afventer på Jolla Phone 2026.
+
+## Historisk checkpoint for Session01spor01
 
 - Basis for nærværende checkpoint: `89bcce47e6223ee58c821ba0e8cb611f751ae89b` på `main`.
 - Seneste integrerede programændring: `f1b076d011c51d165cca0c43f438cbf1a79e7b82`.
