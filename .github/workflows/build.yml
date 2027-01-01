@@ -40,6 +40,7 @@ jobs:
       - name: Validér JavaScript og opdateringsskript
         run: |
           node --check qml/js/PriceUtils.js
+          node tests/test_price_utils.js
           sh -n update-straumr.sh
           sh -n cleanup-straumr-dconf.sh
 

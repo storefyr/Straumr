@@ -32,3 +32,14 @@ function totalPriceLevel(totalKwh) {
     if (totalKwh < 3.00) return 2
     return 3
 }
+
+function currentPriceIndex(prices, nowISO) {
+    var current = -1
+    for (var i = 0; i < prices.length; i++) {
+        if (prices[i]["TimeDK"] <= nowISO)
+            current = i
+        else
+            break
+    }
+    return current
+}

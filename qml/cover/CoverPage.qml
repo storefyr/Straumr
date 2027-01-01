@@ -21,7 +21,7 @@ CoverBackground {
             loading: priceModel.loading
             hasError: priceModel.hasError
             errorText: priceModel.errorMessage
-            hasPrice: priceModel.currentPrice["TimeDK"] !== undefined
+            hasPrice: priceModel.totalsValid && priceModel.currentPrice["TimeDK"] !== undefined
             priceDkkMwh: priceModel.currentPrice["DayAheadPriceDKK"] !== undefined ? priceModel.currentPrice["DayAheadPriceDKK"] : 0
             totalPriceKwh: priceModel.currentTotalKwh
             showTotal: true

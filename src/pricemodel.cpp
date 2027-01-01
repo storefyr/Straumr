@@ -1,5 +1,7 @@
 #include "pricemodel.h"
 
+static const int REQUEST_TIMEOUT_MS = 20000;
+
 static QString pad(int n) {
     return QStringLiteral("%1").arg(n, 2, 10, QChar('0'));
 }
@@ -55,6 +57,19 @@ void PriceModel::setPrices(const QVariantList &v) { m_prices = v; emit pricesCha
 void PriceModel::setTariffs(const QVariantMap &v) { m_tariffs = v; emit tariffsChanged(); }
 void PriceModel::setCurrentPrice(const QVariantMap &v) { m_currentPrice = v; emit currentPriceChanged(); }
 void PriceModel::setCurrentTotalKwh(qreal v) { if (!qFuzzyCompare(m_currentTotalKwh, v)) { m_currentTotalKwh = v; emit currentTotalKwhChanged(); } }
+void PriceModel::setTotalsValid(bool v) { if (m_totalsValid != v) { m_totalsValid = v; emit totalsValidChanged(); } }
+
+void PriceModel::armTimeout(QNetworkReply *reply) {
+    QTimer *timer = new QTimer(reply);
+    timer->setSingleShot(true);
+    connect(timer, &QTimer::timeout, reply, [reply]() {
+        if (reply->isRunning()) {
+            reply->setProperty("timedOut", true);
+            reply->abort();
+        }
+    });
+    timer->start(REQUEST_TIMEOUT_MS);
+}
 
 QString PriceModel::buildSpotUrl() const {
     QDate today = QDate::currentDate();
@@ -116,6 +131,7 @@ void PriceModel::refresh() {
     qDebug() << "[Straumr] PriceModel::refresh()";
     quint64 generation = ++m_refreshGeneration;
     setLoading(true);
+    setTotalsValid(false);
     setHasError(false);
     setErrorMessage(QString());
 
@@ -124,6 +140,7 @@ void PriceModel::refresh() {
     spotReq.setRawHeader("Accept", "application/json");
     QNetworkReply *reply = m_nam.get(spotReq);
     reply->setProperty("refreshGeneration", QVariant::fromValue<qulonglong>(generation));
+    armTimeout(reply);
     connect(reply, &QNetworkReply::finished, this, &PriceModel::onSpotReply);
 }
 
@@ -139,8 +156,11 @@ void PriceModel::onSpotReply() {
     if (reply->error() != QNetworkReply::NoError) {
         qWarning() << "[Straumr] Spot fetch fejl:" << reply->errorString();
         setLoading(false);
+        setTotalsValid(false);
         setHasError(true);
-        setErrorMessage(QStringLiteral("Netværksfejl ved hentning af spotpriser"));
+        setErrorMessage(reply->property("timedOut").toBool()
+            ? QStringLiteral("Tidsgrænsen for hentning af spotpriser blev overskredet")
+            : QStringLiteral("Netværksfejl ved hentning af spotpriser"));
         setPrices(QVariantList());
         setTariffs(QVariantMap());
         setCurrentPrice(QVariantMap());
@@ -154,6 +174,7 @@ void PriceModel::onSpotReply() {
 
     if (records.isEmpty()) {
         setLoading(false);
+        setTotalsValid(false);
         setHasError(true);
         setErrorMessage(QStringLiteral("Ingen priser i svaret"));
         setPrices(QVariantList());
@@ -167,9 +188,13 @@ void PriceModel::onSpotReply() {
     for (const auto &val : records) {
         QVariantMap record = val.toObject().toVariantMap();
         double spot = 0.0;
+        bool hourOk = false;
+        int hour = record.value(QStringLiteral("TimeDK")).toString().mid(11, 2).toInt(&hourOk);
         if (record.value(QStringLiteral("TimeDK")).toString().isEmpty()
+                || !hourOk || hour < 0 || hour > 23
                 || !readNumericPrice(record, QStringLiteral("DayAheadPriceDKK"), &spot)) {
             setLoading(false);
+            setTotalsValid(false);
             setHasError(true);
             setErrorMessage(QStringLiteral("Svaret indeholder en ugyldig prispost"));
             setPrices(QVariantList());
@@ -186,6 +211,7 @@ void PriceModel::onSpotReply() {
 }
 
 void PriceModel::fetchTariffs(quint64 generation) {
+    setTotalsValid(false);
     m_tariffsDone = 0;
     m_tariffErrors.clear();
     m_tariffs.clear();
@@ -208,6 +234,7 @@ void PriceModel::fetchTariffs(quint64 generation) {
         reply->setProperty("tariffIndex", i);
         reply->setProperty("tariffName", QString::fromUtf8(reqs[i].name));
         reply->setProperty("refreshGeneration", QVariant::fromValue<qulonglong>(generation));
+        armTimeout(reply);
         connect(reply, &QNetworkReply::finished, this, [this, i, generation]() { onTariffReply(i, generation); });
     }
 }
@@ -228,7 +255,9 @@ void PriceModel::onTariffReply(int index, quint64 generation) {
 
     if (reply->error() != QNetworkReply::NoError) {
         qWarning() << "[Straumr] Tarif" << name << "fejlede:" << reply->errorString();
-        addTariffError(name, QStringLiteral("netværksfejl"));
+        addTariffError(name, reply->property("timedOut").toBool()
+            ? QStringLiteral("tidsgrænsen blev overskredet")
+            : QStringLiteral("netværksfejl"));
     } else {
         QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
         QJsonArray records = doc.object()[QStringLiteral("records")].toArray();
@@ -279,6 +308,7 @@ void PriceModel::finishTariffs(quint64 generation) {
 
     if (!m_tariffErrors.isEmpty()) {
         qWarning() << "[Straumr] Tariffejl:" << m_tariffErrors;
+        setTotalsValid(false);
         setPrices(QVariantList());
         setTariffs(QVariantMap());
         setCurrentPrice(QVariantMap());
@@ -290,8 +320,6 @@ void PriceModel::finishTariffs(quint64 generation) {
         return;
     }
 
-    emit tariffsChanged();
-
     bool hasNettarifC = !m_tariffs.value(QStringLiteral("nettarifC")).toMap().isEmpty();
     qDebug() << "[Straumr] Tariffer klar: system=" << m_tariffs.value(QStringLiteral("systemtarif")).toDouble()
              << "transmission=" << m_tariffs.value(QStringLiteral("transmission")).toDouble()
@@ -300,10 +328,14 @@ void PriceModel::finishTariffs(quint64 generation) {
 
     if (m_prices.isEmpty()) {
         setLoading(false);
+        setTotalsValid(false);
         setHasError(true);
         setErrorMessage(QStringLiteral("Ingen priser at beregne"));
         return;
     }
+
+    setTotalsValid(true);
+    emit tariffsChanged();
 
     QDateTime now = QDateTime::currentDateTime();
     QString nowISO = now.toString(QStringLiteral("yyyy-MM-ddTHH:mm")) + QStringLiteral(":00");
@@ -329,6 +361,7 @@ void PriceModel::finishTariffs(quint64 generation) {
         double spot = 0.0;
         bool spotOk = readNumericPrice(current, QStringLiteral("DayAheadPriceDKK"), &spot);
         if (!hourOk || hour < 0 || hour > 23 || !spotOk) {
+            setTotalsValid(false);
             setCurrentPrice(QVariantMap());
             setCurrentTotalKwh(0);
             setHasError(true);
@@ -370,9 +403,13 @@ QVariantList PriceModel::tomorrowPrices() const {
 }
 
 qreal PriceModel::totalForRecord(const QVariantMap &record) const {
-    if (record.isEmpty())
+    if (record.isEmpty() || !m_totalsValid)
         return 0.0;
-    int hour = record.value(QStringLiteral("TimeDK")).toString().mid(11, 2).toInt();
-    double spot = record.value(QStringLiteral("DayAheadPriceDKK")).toDouble();
+    bool hourOk = false;
+    int hour = record.value(QStringLiteral("TimeDK")).toString().mid(11, 2).toInt(&hourOk);
+    double spot = 0.0;
+    if (!hourOk || hour < 0 || hour > 23
+            || !readNumericPrice(record, QStringLiteral("DayAheadPriceDKK"), &spot))
+        return 0.0;
     return calculateTotalPriceKwh(spot, hour);
 }
