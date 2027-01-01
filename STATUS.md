@@ -79,3 +79,11 @@
 - Udgivelsen bruger tagget `v2.0.1`. [Udgivelsessiden](https://github.com/storefyr/Straumr/releases/tag/v2.0.1) indeholder de endelige artefakter, CI-resultatet og kontrolsummerne.
 - CI kontrollerer, at YAML, RPM-specfil, opdateringsskript og tag har samme version.
 - Destinationsvalidering af de nye prisforbedringer afventer og må ikke forveksles med den automatiserede bygning og pakkeverifikation.
+
+## Versionsvisning
+
+- Arbejdsgrundlag: `3a5da0f0738d1f6ffcc6ced18cc2084c2ad10328`. Implementeringen findes på `vibe/versionsvisning-8411bd`; aktuel integrationsstatus fremgår af git-historikken.
+- Qmake-definitionen `VERSION` eksponeres gennem `applicationVersion` og QML-egenskaben `straumrVersion`. Versionsnummeret vises først i bundteksten på både hovedside og cover.
+- Hovedsidens rulleområde reserverer plads til bundteksten, og coverets bundtekst brydes over flere linjer ved behov.
+- Pakkeversionen forbliver `2.0.1`; der er ikke oprettet en ny udgivelse for versionsvisningen.
+- Lokale kontroller omfatter 28 Python-tests og 6 Node-tests. Destinationsvalidering af versionsnummerets synlighed og placering afventer.

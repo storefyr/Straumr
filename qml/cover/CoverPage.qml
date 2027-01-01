@@ -72,9 +72,12 @@ CoverBackground {
             horizontalCenter: parent.horizontalCenter
             margins: Theme.paddingSmall
         }
+        width: parent.width - 2 * Theme.paddingMedium
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.WordWrap
         color: Theme.secondaryColor
         font.pixelSize: Theme.fontSizeExtraSmall
-        text: qsTr("Straumr \u00b7 ") + priceModel.priceArea + qsTr(" \u00b7 ") + priceModel.gridName
+        text: qsTr("Straumr ") + straumrVersion + qsTr(" \u00b7 ") + priceModel.priceArea + qsTr(" \u00b7 ") + priceModel.gridName
     }
 
     onStatusChanged: {

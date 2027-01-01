@@ -6,7 +6,12 @@ Page {
     id: page
 
     SilicaFlickable {
-        anchors.fill: parent
+        anchors {
+            top: parent.top
+            left: parent.left
+            right: parent.right
+            bottom: footer.top
+        }
         contentHeight: column.height
 
         Column {
@@ -103,6 +108,6 @@ Page {
         color: Theme.secondaryColor
         font.pixelSize: Theme.fontSizeExtraSmall
         wrapMode: Text.WordWrap
-        text: qsTr("Spotpriser fra Energinet \u00b7 Tariffer fra DatahubPricelist \u00b7 Netselskab: ") + priceModel.gridName + qsTr(" \u00b7 ekskl. elselskabstill\u00e6g")
+        text: qsTr("Straumr ") + straumrVersion + qsTr(" \u00b7 Spotpriser fra Energinet \u00b7 Tariffer fra DatahubPricelist \u00b7 Netselskab: ") + priceModel.gridName + qsTr(" \u00b7 ekskl. elselskabstill\u00e6g")
     }
 }
