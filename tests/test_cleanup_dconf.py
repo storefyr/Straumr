@@ -29,6 +29,8 @@ class CleanupDconfTests(unittest.TestCase):
         self.dconf_log = self.root / "dconf.log"
         self.systemctl_log = self.root / "systemctl.log"
         self.write_marker = self.root / "written"
+        self.verify_done = self.root / "verify-done"
+        self.write_count = self.root / "write-count"
         self.write_mock(
             "dconf",
             r'''#!/usr/bin/env python3
@@ -48,13 +50,20 @@ if command == "read":
     if os.environ.get("MOCK_DCONF_FAIL_READ"):
         sys.exit(1)
     marker = Path(os.environ["MOCK_DCONF_WRITE_MARKER"])
-    if marker.exists() and os.environ.get("MOCK_DCONF_VERIFY_VALUE"):
+    verify_done = Path(os.environ["MOCK_DCONF_VERIFY_DONE"])
+    if marker.exists() and os.environ.get("MOCK_DCONF_VERIFY_VALUE") and not verify_done.exists():
+        verify_done.write_text("1", encoding="utf-8")
         print(os.environ["MOCK_DCONF_VERIFY_VALUE"])
     elif state.exists():
         print(state.read_text(encoding="utf-8"))
     sys.exit(0)
 if command == "write":
+    count_file = Path(os.environ["MOCK_DCONF_WRITE_COUNT"])
+    count = int(count_file.read_text(encoding="utf-8")) + 1 if count_file.exists() else 1
+    count_file.write_text(str(count), encoding="utf-8")
     if os.environ.get("MOCK_DCONF_FAIL_WRITE"):
+        sys.exit(1)
+    if os.environ.get("MOCK_DCONF_FAIL_SECOND_WRITE") and count == 2:
         sys.exit(1)
     state.write_text(args[2], encoding="utf-8")
     Path(os.environ["MOCK_DCONF_WRITE_MARKER"]).write_text("1", encoding="utf-8")
@@ -77,6 +86,9 @@ from pathlib import Path
 
 with Path(os.environ["MOCK_SYSTEMCTL_LOG"]).open("a", encoding="utf-8") as handle:
     handle.write(" ".join(sys.argv[1:]) + "\n")
+if os.environ.get("MOCK_REQUIRE_RESULT_LOG"):
+    if not list(Path(os.environ["HOME"]).glob("straumr-dconf-result-*.log")):
+        sys.exit(1)
 sys.exit(1 if os.environ.get("MOCK_SYSTEMCTL_FAIL") else 0)
 ''',
         )
@@ -100,6 +112,8 @@ sys.exit(1 if os.environ.get("MOCK_SYSTEMCTL_FAIL") else 0)
                 "MOCK_DCONF_STATE": str(self.state),
                 "MOCK_DCONF_LOG": str(self.dconf_log),
                 "MOCK_DCONF_WRITE_MARKER": str(self.write_marker),
+                "MOCK_DCONF_VERIFY_DONE": str(self.verify_done),
+                "MOCK_DCONF_WRITE_COUNT": str(self.write_count),
                 "MOCK_SYSTEMCTL_LOG": str(self.systemctl_log),
             }
         )
@@ -127,10 +141,14 @@ sys.exit(1 if os.environ.get("MOCK_SYSTEMCTL_FAIL") else 0)
     def backups(self):
         return list(self.home.glob("straumr-dconf-backup-*.ini"))
 
+    def result_logs(self):
+        return list(self.home.glob("straumr-dconf-result-*.log"))
+
     def assert_no_changes(self, result):
         self.assertEqual(self.writes(), [])
         self.assertEqual(self.restarts(), [])
         self.assertEqual(self.backups(), [])
+        self.assertEqual(self.result_logs(), [])
 
     def test_missing_key_is_noop(self):
         result = self.run_cleanup()
@@ -161,6 +179,13 @@ sys.exit(1 if os.environ.get("MOCK_SYSTEMCTL_FAIL") else 0)
         self.assertEqual(stat.S_IMODE(self.backups()[0].stat().st_mode), 0o600)
         self.assertEqual(self.restarts(), [])
         self.assertIn("Fjernede poster: 1", result.stdout)
+        self.assertEqual(len(self.result_logs()), 1)
+        result_log = self.result_logs()[0]
+        self.assertEqual(stat.S_IMODE(result_log.stat().st_mode), 0o600)
+        log_text = result_log.read_text(encoding="utf-8")
+        self.assertIn("Resultat: dconf opdateret og verificeret", log_text)
+        self.assertIn("Fjernede poster: 1", log_text)
+        self.assertIn(str(self.backups()[0]), log_text)
 
     def test_only_known_entry_produces_empty_list(self):
         result = self.run_cleanup(gvariant([KNOWN_HARBOUR]))
@@ -247,23 +272,62 @@ sys.exit(1 if os.environ.get("MOCK_SYSTEMCTL_FAIL") else 0)
         self.assertEqual(self.writes(), [])
         self.assertEqual(self.restarts(), [])
 
-    def test_verification_mismatch_prevents_restart(self):
+    def test_verification_mismatch_rolls_back_and_prevents_restart(self):
+        value = gvariant([KNOWN_HARBOUR, WEATHER])
         result = self.run_cleanup(
-            gvariant([KNOWN_HARBOUR, WEATHER]),
+            value,
             ("--genstart",),
             {"MOCK_DCONF_VERIFY_VALUE": gvariant([WEATHER, "/usr/share/unexpected/Widget.qml"])},
         )
         self.assertEqual(result.returncode, 1)
         self.assertIn("Verifikationen", result.stderr)
+        self.assertIn("gendannet og verificeret", result.stderr)
+        self.assertEqual(self.state.read_text(encoding="utf-8"), value)
+        self.assertEqual(len(self.writes()), 2)
         self.assertEqual(self.restarts(), [])
         self.assertEqual(len(self.backups()), 1)
+        self.assertEqual(self.result_logs(), [])
+
+    def test_verification_parse_failure_rolls_back(self):
+        value = gvariant([KNOWN_HARBOUR, WEATHER])
+        result = self.run_cleanup(
+            value,
+            ("--genstart",),
+            {"MOCK_DCONF_VERIFY_VALUE": "ikke-en-liste"},
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("fortolkes efter skrivning", result.stderr)
+        self.assertEqual(self.state.read_text(encoding="utf-8"), value)
+        self.assertEqual(self.restarts(), [])
+
+    def test_rollback_failure_is_reported_with_backup(self):
+        value = gvariant([KNOWN_HARBOUR, WEATHER])
+        result = self.run_cleanup(
+            value,
+            ("--genstart",),
+            {
+                "MOCK_DCONF_VERIFY_VALUE": gvariant([WEATHER, "/usr/share/unexpected/Widget.qml"]),
+                "MOCK_DCONF_FAIL_SECOND_WRITE": "1",
+            },
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Rollback kunne ikke verificeres", result.stderr)
+        self.assertIn(str(self.backups()[0]), result.stderr)
+        self.assertEqual(self.state.read_text(encoding="utf-8"), gvariant([WEATHER]))
+        self.assertEqual(self.restarts(), [])
+        self.assertEqual(self.result_logs(), [])
 
     def test_restart_success(self):
-        result = self.run_cleanup(gvariant([WEATHER, KNOWN_HARBOUR, CALENDAR]), ("--genstart",))
+        result = self.run_cleanup(
+            gvariant([WEATHER, KNOWN_HARBOUR, CALENDAR]),
+            ("--genstart",),
+            {"MOCK_REQUIRE_RESULT_LOG": "1"},
+        )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.state.read_text(encoding="utf-8"), gvariant([WEATHER, CALENDAR]))
         self.assertEqual(self.restarts(), ["--user restart lipstick"])
         self.assertIn("Lipstick er genstartet", result.stdout)
+        self.assertEqual(len(self.result_logs()), 1)
 
     def test_restart_failure_is_reported(self):
         result = self.run_cleanup(

@@ -26,13 +26,22 @@ Item {
         return "#f44336"
     }
 
-    function maxPrice() {
+    function priceRange() {
+        var min = 0
         var max = 0
         for (var i = 0; i < prices.length; i++) {
-            var t = totalForRecord(prices[i])
-            if (t > max) max = t
+            var total = totalForRecord(prices[i])
+            if (total < min) min = total
+            if (total > max) max = total
         }
-        return max > 0 ? max : 1
+        return { "min": min, "max": max }
+    }
+
+    function updateBarWidth() {
+        var n = prices.length > 0 ? prices.length : 96
+        barWidth = Math.max(8, (root.width - 2 * graphPadding) / n)
+        if (canvas)
+            canvas.requestPaint()
     }
 
     function currentIndex() {
@@ -54,7 +63,10 @@ Item {
 
     Connections {
         target: priceModel
-        onTariffsChanged: canvas.requestPaint()
+        onTariffsChanged: {
+            if (canvas)
+                canvas.requestPaint()
+        }
     }
 
     SilicaFlickable {
@@ -76,19 +88,33 @@ Item {
                 if (prices.length === 0)
                     return
 
-                var max = root.maxPrice()
+                var range = root.priceRange()
+                var max = range.max
+                var min = range.min
+                var span = max - min
+                if (span === 0)
+                    span = 1
                 var chartHeight = height - 10
                 var chartTop = 5
+                var zeroY = chartTop + (max / span) * chartHeight
                 var n = prices.length
                 var bw = root.barWidth
                 var gap = 1
-                var barW = bw - gap
+                var barW = Math.max(1, bw - gap)
+
+                ctx.strokeStyle = Theme.secondaryColor
+                ctx.lineWidth = 1
+                ctx.beginPath()
+                ctx.moveTo(0, zeroY)
+                ctx.lineTo(width, zeroY)
+                ctx.stroke()
 
                 for (var i = 0; i < n; i++) {
                     var total = root.totalForRecord(prices[i])
-                    var barH = (total / max) * chartHeight
+                    var valueY = chartTop + ((max - total) / span) * chartHeight
                     var x = root.graphPadding + i * bw
-                    var y = chartTop + chartHeight - barH
+                    var y = total >= 0 ? valueY : zeroY
+                    var barH = Math.abs(zeroY - valueY)
 
                     ctx.fillStyle = root.barColor(total)
                     ctx.fillRect(x, y, barW, barH)
@@ -97,7 +123,8 @@ Item {
                         ctx.fillStyle = "white"
                         ctx.font = "10px sans-serif"
                         ctx.textAlign = "center"
-                        ctx.fillText(PF.formatTotalKr(total), x + barW / 2, y + 12)
+                        ctx.fillText(PF.formatTotalKr(total), x + barW / 2,
+                                     total >= 0 ? y + 12 : y + barH - 4)
                     }
                 }
 
@@ -149,10 +176,8 @@ Item {
         text: qsTr("Ingen data")
     }
 
-    onPricesChanged: canvas.requestPaint()
-    Component.onCompleted: {
-        var n = prices.length > 0 ? prices.length : 96
-        barWidth = Math.max(8, (root.width - 2 * graphPadding) / n)
-        canvas.requestPaint()
-    }
+    onPricesChanged: updateBarWidth()
+    onWidthChanged: updateBarWidth()
+    onGraphPaddingChanged: updateBarWidth()
+    Component.onCompleted: updateBarWidth()
 }
