@@ -12,7 +12,7 @@
 - Validering: 52 tests i Python og 6 tests i Node.js er bestået. Scriptets 11 tests bruger dobbeltgængere for `gh`, `scp` og `ssh`. Den autentificerede artefakthentning og automatiske valg af seneste beståede CI-run er verificeret med GitHub CLI. Artefakthentningen gav præcis én `aarch64`-RPM.
 - Shellsyntaks, YAML, blokkontrol af QML, SailJail og `git diff --check` er bestået.
 - Bygning og kørsel af QML er ikke udført lokalt, fordi Sailfish SDK ikke findes i sandkassen. [CI-run 53170421796](https://github.com/storefyr/Straumr/actions/runs/53170421796) for programcommit `82ffab190ea46e3298d2512dca68df190543428e` er bestået med projektvalidering, 41 tests i Python, 6 tests i Node.js, begge RPM-arkitekturer og pakkeverifikation. Releasejobbet blev korrekt sprunget over, fordi der ikke var et tag.
-- CI for destinationsscriptet og den udvidede CI-arbejdsgang afventer næste kørsel på PR #19.
+- [CI-run 53173318793](https://github.com/storefyr/Straumr/actions/runs/53173318793) for commit `1917408b2f2519050f18cbbb16e03e5b9c79d2aa` er bestået med 52 tests i Python, 6 tests i Node.js, syntakskontrol af destinationsscriptet, begge RPM-arkitekturer og pakkeverifikation. Releasejobbet blev korrekt sprunget over, fordi der ikke var et tag.
 - Destinationsvalidering af strygning, sidesnap, sideindikator og visning uden morgendagens priser afventer på Jolla Phone 2026.
 
 ## Historisk checkpoint for Session01spor01
