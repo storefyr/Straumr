@@ -27,6 +27,7 @@ OTHER_FILES += README.md \
     tests/test_cleanup_dconf.py \
     tests/test_price_utils.js \
     tests/test_version_display.py \
+    tests/test_tariff_cache.py \
     rpm/harbour-straumr.spec \
     rpm/harbour-straumr.yaml \
     update-straumr.sh

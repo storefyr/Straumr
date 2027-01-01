@@ -32,7 +32,7 @@
 ## Validering
 
 - Følgende lokale kontroller er bestået for den aktuelle programmelstand:
-  - `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py' -v`: **28 tests bestået**.
+  - `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py' -v`: **32 tests bestået**.
   - `node tests/test_price_utils.js`: **6 tests bestået**.
   - `sh -n cleanup-straumr-dconf.sh` og `sh -n update-straumr.sh`.
   - `node --check qml/js/PriceUtils.js`.
@@ -106,3 +106,13 @@
 - YAML, RPM-specfil, qmake og opdateringsskript er opdateret til `2.0.2`, så den viste version og pakkeversionen stemmer overens.
 - Udgivelsen bruger tagget `v2.0.2`. [Udgivelsessiden](https://github.com/storefyr/Straumr/releases/tag/v2.0.2) indeholder artefakter og ændringsnoter med dynamisk henvisning til workflow-revision og CI-run.
 - Artefakternes kontrolsummer verificeres efter download. Destinationsvalidering af versionsvisningen og de nye prisforbedringer afventer.
+
+## Tarifmellemlager og kaldgrænser
+
+- Arbejdsgrundlag: `20fbbf1b40a1ca7fe86c2c208bddd6a669fa04b6`. Implementeringen findes på `vibe/tarifcache-8411bd`; aktuel integrationsstatus fremgår af git-historikken.
+- Gyldige tariffer mellemlagres for den aktuelle kalenderdag i den kørende proces og genbruges ved spotopdateringer. Spotpriserne opdateres fortsat hvert 15. minut. En genstart kan give et nyt kald samme dag.
+- HTTP-status vises i tariffejl. HTTP 429 respekterer `Retry-After` med en standardpause på 300 sekunder, når headeren mangler; øvrige fejl får en pause på 60 sekunder.
+- Forældede aktive netværkssvar annulleres ved ny opdateringsgeneration, så hurtige manuelle opdateringer ikke skaber unødige parallelle kald.
+- Baggrunden er Energinets [API-vejledning](https://www.energidataservice.dk/guides/api-guides), som anbefaler at respektere opdateringsfrekvens og undgå gentagne kald efter uændrede data.
+- Pakkeversionen forbliver `2.0.2`; der er ikke oprettet en ny udgivelse for denne fejlretning.
+- Lokale kildereggressionstests omfatter 32 Python-tests og 6 Node-tests. Den faktiske cache- og retry-adfærd kræver destinationsvalidering.

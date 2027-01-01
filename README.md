@@ -13,6 +13,7 @@ Straumr er programmel til Sailfish OS på Jolla Phone 2026. Straumr viser aktuel
 - Beskyttelse mod at ældre netværkssvar overskriver en nyere opdatering
 - Tidsgrænse på 20 sekunder for hvert netværkssvar
 - Totalpriser vises kun, når alle tariffer er valideret
+- Daglig tarifmellemlagring og respekt for APIets kaldgrænser
 - Versionsnummer i bundteksten på hovedside og cover
 
 ## Prisberegning
@@ -27,6 +28,8 @@ Elselskabstillæg, netabo og effektabonnement er ikke medregnet. Der vælges kun
 
 - **Spotpriser**: [Energi Data Service](https://www.energidataservice.dk/) (Energinet), datasæt `DayAheadPrices`, prisområde `DK2`, DKK/MWh. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Tariffer**: Energinet `DatahubPricelist` — Systemtarif, Transmissions nettarif, Elafgift (Energinet GLN `5790000432752`) og Nettarif C (Radius Elnet GLN `5790000705689`).
+
+Gyldige tariffer mellemlagres for den aktuelle kalenderdag i den kørende proces i stedet for at blive hentet ved hver spotopdatering. En genstart kan derfor give et nyt kald samme dag. HTTP 429 og `Retry-After` respekteres, og forældede aktive svar annulleres ved ny opdatering. Energinets [API-vejledning](https://www.energidataservice.dk/guides/api-guides) anbefaler at respektere datasetts opdateringsfrekvens og undgå gentagne kald efter uændrede data.
 
 ## Arkitektur
 
