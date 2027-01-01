@@ -2,9 +2,9 @@
 
 ## Gældende checkpoint
 
-- Basis for nærværende checkpoint: `b4353fc0af3f0befa4c926288a6769ae0b281a82` på `main`, som også er tagcommit for `v2.0.4`.
+- Basis for nærværende checkpoint: `f2dd49a99d7f722391bf3f43b1d3b8631fb3ae03` på `main`.
 - Seneste integrerede programændring: `f1b076d011c51d165cca0c43f438cbf1a79e7b82`.
-- Integration: [PR #11](https://github.com/storefyr/Straumr/pull/11), [PR #12](https://github.com/storefyr/Straumr/pull/12), [PR #13](https://github.com/storefyr/Straumr/pull/13), [PR #14](https://github.com/storefyr/Straumr/pull/14) og [PR #15](https://github.com/storefyr/Straumr/pull/15) er integreret med rebase. Tidligere integrationshistorik bevares i git-historikken.
+- Integration: [PR #11](https://github.com/storefyr/Straumr/pull/11), [PR #12](https://github.com/storefyr/Straumr/pull/12), [PR #13](https://github.com/storefyr/Straumr/pull/13), [PR #14](https://github.com/storefyr/Straumr/pull/14), [PR #15](https://github.com/storefyr/Straumr/pull/15) og [PR #16](https://github.com/storefyr/Straumr/pull/16) er integreret med rebase. Tidligere integrationshistorik bevares i git-historikken.
 - Den historiske udgivelse [v2.0.0](https://github.com/storefyr/Straumr/releases/tag/v2.0.0) blev offentliggjort 2026-12-31T20:35:03Z. Destinationsvalideringen af denne version på Jolla Phone 2026 var “Alt OK”. Efterfølgende udgivelser findes under [udgivelser](https://github.com/storefyr/Straumr/releases).
 - De integrerede forbedringer kræver destinationsvalidering. Den aktuelle publiceringsstatus fremgår af udgivelsesoversigten.
 - Dconf-oprydningen 2026-12-31 er gennemført med resultatet “Alt OK” for Straumr samt vejr- og kalenderwidgets efter Lipstick-genstart.
@@ -54,8 +54,8 @@
 
 ## Næste realisering
 
-- Afprøv den publicerede `v2.0.4` på Jolla Phone 2026. Kontrollér ét kombineret tarifkald, én opstartsopdatering, daglig mellemlagring og `Retry-After`.
-- Afprøv også de tidligere prisfejlstier, coverets versionsvisning, breddeændringer, negative totalpriser og annullering af forældede svar.
+- Afprøv coverets versionsvisning, de tidligere prisfejlstier, breddeændringer, negative totalpriser og annullering af forældede svar på Jolla Phone 2026.
+- HTTP 429 og `Retry-After` må kun observeres ved naturligt forekommende fejl og må ikke fremprovokeres med gentagne kald.
 - Releaseaktionens resultat registreres via dynamiske CI-henvisninger, og artefaktkontrolsummer verificeres efter download.
 - Den forbedrede dconf-version skal kun anvendes efter særskilt vurdering; den allerede gennemførte migration skal ikke gentages.
 
@@ -156,7 +156,15 @@
 | `harbour-straumr-2.0.4-1.aarch64.rpm` | 53189 byte | `dedf50a57947ded62b8154d43ca3844c14eec957af95a69ff16a5625aed07e7f` |
 | `harbour-straumr-2.0.4-1.armv7hl.rpm` | 49926 byte | `435988fdef8cac5492a7b84d3b4c4bce2aafcab3c6ef1d63676f95084218b880` |
 
-- Kontrolsummerne og RPM-signaturerne er verificeret efter download fra udgivelsen. Den rettede netværksadfærd kræver destinationsvalidering efter installation.
+- Kontrolsummerne og RPM-signaturerne er verificeret efter download fra udgivelsen. Den rettede netværksadfærd er destinationsvalideret som beskrevet nedenfor.
+
+## Destinationsvalidering af v2.0.4
+
+- Loggen fra Jolla Phone 2026 den 2027-01-01 17:02:36–17:03:21 kommer fra processen `harbour-straumr[4700]` og indeholder den nye logtekst for det kombinerede tarifkald.
+- Første opdatering hentede 192 spotposter og startede ét kombineret tarifkald. Svaret indeholdt 62 tarifposter og gav `system=0.049`, `transmission=0.056`, `elafgift=0.008` og `nettarifC=ja`.
+- Opdateringerne 17:02:50, 17:03:15 og 17:03:21 hentede hver 192 spotposter og genbrugte de samme tariffer uden et nyt kombineret tarifkald. Fire opdateringer brugte dermed ét tarifkald og bekræfter den proceslokale daglige mellemlagring.
+- Der var kun én opdatering før 17:02:50, så den tidligere dobbelte opstart optrådte ikke i dette forløb. Ingen HTTP 429 optrådte i den validerede log.
+- Loggen bekræfter netværks- og mellemlageradfærden, men ikke coverets eller bundtekstens visuelle placering. HTTP 429 og bevarelse af en kortere aktiv `Retry-After` er ikke afprøvet i dette vellykkede forløb og må ikke fremprovokeres.
 
 ## Destinationsfund for v2.0.3 og kombineret tarifkald
 
@@ -166,4 +174,4 @@
 - Den konkrete dobbeltstart kom fra både `PriceModel`-konstruktøren og coverets aktivering. De fire parallelle kald øgede belastningen på datasetniveau. Standardpausen på 60 sekunder kunne desuden erstatte en kortere aktiv `Retry-After`.
 - Rettelsen på `vibe/tarifkald-8411bd` samler alle fire tariffer i ét kald med GLN-, ChargeType- og ChargeTypeCode-filtre. Lokale valg kræver den præcise kombination samt ChargeType `D03` og en gyldig periode. Talvalideringen er uændret.
 - Coveraktivering bruger `refreshIfIdle()`, så en igangværende opdatering ikke startes parallelt. Manuel opdatering kan stadig annullere forældede svar. En aktiv `Retry-After` bevares, mens øvrige fejl får 60 sekunders pause og manglende eller ugyldig header ved HTTP 429 får 300 sekunder.
-- Lokale kontroller er bestået med 36 Python-tests og 6 Node-tests. Rettelsen er integreret gennem PR #14 og versionsbestemt til `2.0.4`. Den rettede netværksadfærd kræver destinationsvalidering efter installation.
+- Lokale kontroller er bestået med 36 Python-tests og 6 Node-tests. Rettelsen er integreret gennem PR #14 og versionsbestemt til `2.0.4`. Den efterfølgende destinationsvalidering er registreret ovenfor.
