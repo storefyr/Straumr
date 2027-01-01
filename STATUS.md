@@ -115,4 +115,6 @@
 - Forældede aktive netværkssvar annulleres ved ny opdateringsgeneration, så hurtige manuelle opdateringer ikke skaber unødige parallelle kald.
 - Baggrunden er Energinets [API-vejledning](https://www.energidataservice.dk/guides/api-guides), som anbefaler at respektere opdateringsfrekvens og undgå gentagne kald efter uændrede data.
 - Pakkeversionen forbliver `2.0.2`; der er ikke oprettet en ny udgivelse for denne fejlretning.
-- Lokale kildereggressionstests omfatter 32 Python-tests og 6 Node-tests. Den faktiske cache- og retry-adfærd kræver destinationsvalidering.
+- Lokale kildereggressionstests omfatter 32 Python-tests og 6 Node-tests.
+- [CI-run 53140244034](https://github.com/storefyr/Straumr/actions/runs/53140244034) for programcommit `79e32ede82b1c4107a98f3b13a12c2ed14f4f17d` er bestået med versionskontrol, begge RPM-arkitekturer og `verify-packages`.
+- Den faktiske mellemlager- og retry-adfærd kræver destinationsvalidering.
