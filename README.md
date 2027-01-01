@@ -88,6 +88,18 @@ devel-su
 pkcon install local ~/Downloads/harbour-straumr-*-1.aarch64.rpm
 ```
 
+### Automatiseret destinationsvalidering
+
+`validate-straumr-destination.sh` kører på en computer og automatiserer hentning af CI-artefaktet, SSH-overførsel, SHA-256-kontrol, arkitekturkontrol, installation og verifikation af den installerede pakke. Computeren skal have GitHub CLI (`gh`) med aktiv autentificering samt `ssh` og `scp`. Telefonen skal have Developer Mode og SSH aktiveret. Scriptet gemmer ingen adgangstegn og installerer ikke noget, hvis overførsels- eller pakkekontrollerne fejler.
+
+Kør fra projektets rod:
+
+```bash
+sh validate-straumr-destination.sh defaultuser@JollaPhone2026.local
+```
+
+Første argument er SSH-destinationen og kan udelades for standardværten. Andet argument kan bruges til at fastlåse et bestemt CI-run-id. Når det udelades, vælger scriptet automatisk det seneste beståede CI-run for PR #19. SSH-autentificering og sikkerhedskode kan stadig kræve interaktiv bekræftelse. Efter vellykket installation viser scriptet de fysiske strygninger, som skal observeres på telefonen; de kan ikke verificeres alene gennem pakkekontrollen.
+
 ## Bygning
 
 Åbn `harbour-straumr.pro` i Sailfish SDK, vælg et byggesæt og byg projektet. Til Jolla Phone 2026 anvendes et `aarch64`-byggesæt.

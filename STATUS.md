@@ -7,8 +7,12 @@
 - `PriceGraphPager` samler graferne for i dag og i morgen på hovedsiden i en vandret `ListView` med `SnapOneItem`, fuld sidebredde og fast sidesnap. Sideprikker og en dansk strygevejledning viser den aktive side.
 - Sidetallet er dynamisk: morgendagens side og sideindikatoren vises kun, når morgendagens priser findes. Sideprikkerne kan også aktivere en side direkte.
 - `PriceGraph` har fået egenskaben `scrollEnabled`. Den er kun deaktiveret inde i sidevisningen, hvor søjlerne tilpasses sidebredden, så grafens eget rulleområde ikke konkurrerer med sideskiftet. Covervisningen bevarer de oprindelige separate grafer med vandret rulning.
-- Validering: 41 tests i Python og 6 tests i Node.js er bestået. Shellsyntaks, YAML, blokkontrol af QML, SailJail og `git diff --check` er bestået.
+- `validate-straumr-destination.sh` automatiserer autentificeret artefakthentning på en computer, SSH-overførsel, SHA-256-, arkitektur- og indholdskontrol, installation samt efterfølgende versionskontrol. Scriptet bruger PR #19 og vælger automatisk det seneste beståede CI-run; SSH-destination og run-id kan angives som argumenter.
+- Scriptet stopper før installation ved manglende GitHub-autentificering, manglende SSH-forudsætninger, flere RPM-filer, checksumafvigelse, forkert arkitektur eller manglende `PriceGraphPager.qml`. Kun fysiske strygninger og visuel observation kræver manuel betjening.
+- Validering: 52 tests i Python og 6 tests i Node.js er bestået. Scriptets 11 tests bruger dobbeltgængere for `gh`, `scp` og `ssh`. Den autentificerede artefakthentning og automatiske valg af seneste beståede CI-run er verificeret med GitHub CLI. Artefakthentningen gav præcis én `aarch64`-RPM.
+- Shellsyntaks, YAML, blokkontrol af QML, SailJail og `git diff --check` er bestået.
 - Bygning og kørsel af QML er ikke udført lokalt, fordi Sailfish SDK ikke findes i sandkassen. [CI-run 53170421796](https://github.com/storefyr/Straumr/actions/runs/53170421796) for programcommit `82ffab190ea46e3298d2512dca68df190543428e` er bestået med projektvalidering, 41 tests i Python, 6 tests i Node.js, begge RPM-arkitekturer og pakkeverifikation. Releasejobbet blev korrekt sprunget over, fordi der ikke var et tag.
+- CI for destinationsscriptet og den udvidede CI-arbejdsgang afventer næste kørsel på PR #19.
 - Destinationsvalidering af strygning, sidesnap, sideindikator og visning uden morgendagens priser afventer på Jolla Phone 2026.
 
 ## Historisk checkpoint for Session01spor01
