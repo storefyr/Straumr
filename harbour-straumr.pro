@@ -1,4 +1,6 @@
 TARGET = harbour-straumr
+VERSION = 2.0.1
+DEFINES += STRAUMR_VERSION=$$VERSION
 
 CONFIG += sailfishapp
 
@@ -24,6 +26,7 @@ OTHER_FILES += README.md \
     cleanup-straumr-dconf.sh \
     tests/test_cleanup_dconf.py \
     tests/test_price_utils.js \
+    tests/test_version_display.py \
     rpm/harbour-straumr.spec \
     rpm/harbour-straumr.yaml \
     update-straumr.sh

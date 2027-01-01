@@ -32,6 +32,9 @@ jobs:
           assert expected in script, 'update-straumr.sh default version does not match packaging'
           spec = open('rpm/harbour-straumr.spec').read()
           assert re.search(r'^Version:\s+' + re.escape(version) + r'\s*$', spec, re.M), 'RPM spec version does not match packaging'
+          project = open('harbour-straumr.pro').read()
+          assert re.search(r'^VERSION\s*=\s*' + re.escape(version) + r'\s*$', project, re.M), 'qmake version does not match packaging'
+          assert 'DEFINES += STRAUMR_VERSION=$$VERSION' in project, 'qmake version define is missing'
           ref = os.environ.get('GITHUB_REF', '')
           if ref.startswith('refs/tags/v'):
               tag_version = ref.rsplit('/', 1)[-1][1:]
