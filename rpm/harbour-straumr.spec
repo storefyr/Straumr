@@ -9,7 +9,7 @@ Name:       harbour-straumr
 # << macros
 
 Summary:    Straumr
-Version:    2.0.1
+Version:    2.0.2
 Release:    1
 Group:      Qt/Qt
 License:    LICENSE

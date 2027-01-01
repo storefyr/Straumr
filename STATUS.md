@@ -2,11 +2,11 @@
 
 ## Gældende checkpoint
 
-- Basis for nærværende checkpoint: `2b9a933ed6303dfba68eddef4b07b9ad250faf9e` på `main`.
-- Integreret programændring: `1f2a51fc6893ef235769e6b37d572b8f50a858c8`.
-- Integration: [Pull request #5](https://github.com/storefyr/Straumr/pull/5) er integreret med rebase. De tidligere arbejdscommit-id’er er erstattet af de nævnte main-commit-id’er.
-- Forrige publicerede programmelstand var [v2.0.0](https://github.com/storefyr/Straumr/releases/tag/v2.0.0), offentliggjort 2026-12-31T20:35:03Z. Destinationsvalideringen af denne version på Jolla Phone 2026 var “Alt OK”. Aktuel udgivelsesstatus findes under [udgivelser](https://github.com/storefyr/Straumr/releases).
-- De integrerede forbedringer kræver destinationsvalidering. Den aktuelle publiceringsstatus fremgår af de enkelte udgivelsesnoter.
+- Basis for nærværende checkpoint: `8f748408483771d542f983f23ec38239b0e211cb` på `main`.
+- Seneste integrerede programændring før versionsbumpet: `2eae89b04e10ddb86869e7252477f1835df46b6c`.
+- Integration: [Pull request #9](https://github.com/storefyr/Straumr/pull/9) er integreret med rebase. Tidligere integrationshistorik bevares i git-historikken.
+- Den historiske udgivelse [v2.0.0](https://github.com/storefyr/Straumr/releases/tag/v2.0.0) blev offentliggjort 2026-12-31T20:35:03Z. Destinationsvalideringen af denne version på Jolla Phone 2026 var “Alt OK”. Efterfølgende udgivelser findes under [udgivelser](https://github.com/storefyr/Straumr/releases).
+- De integrerede forbedringer kræver destinationsvalidering. Den aktuelle publiceringsstatus fremgår af udgivelsesoversigten.
 - Dconf-oprydningen 2026-12-31 er gennemført med resultatet “Alt OK” for Straumr samt vejr- og kalenderwidgets efter Lipstick-genstart.
 - Verificeret widgetliste efter den gennemførte oprydning: kun vejr og kalender i deres oprindelige rækkefølge.
 - Historisk backup: `/home/defaultuser/straumr-dconf-backup-20261231T232455.ini`, rettigheder `600`, SHA-256 `4f7f7f9af2af241603e6a0acccea346b2d21ea0e4fc7080ddd6f491c7e8e6f6e`.
@@ -31,8 +31,9 @@
 
 ## Validering
 
-- Følgende lokale kontroller er bestået for den integrerede programmelstand:
-  - `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py' -v`: **24 tests bestået**.
+- Følgende lokale kontroller er bestået for den aktuelle programmelstand:
+  - `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py' -v`: **28 tests bestået**.
+  - `node tests/test_price_utils.js`: **6 tests bestået**.
   - `sh -n cleanup-straumr-dconf.sh` og `sh -n update-straumr.sh`.
   - `node --check qml/js/PriceUtils.js`.
   - QML-blokkontrol, YAML-parse og `git diff --check`.
@@ -54,13 +55,13 @@
 
 - Anvend den versionsbestemte udgivelse som grundlag for destinationspakken.
 - Afprøv de nye prisfejlstier, samtidige opdateringer, breddeændringer og negative totalpriser på Jolla Phone 2026 efter installation af den aktuelle version.
-- Releaseaktionens resultat og artefaktkontrolsummer registreres i de enkelte udgivelsesnoter.
+- Releaseaktionens resultat registreres via dynamiske CI-henvisninger, og artefaktkontrolsummer verificeres efter download.
 - Den forbedrede dconf-version skal kun anvendes efter særskilt vurdering; den allerede gennemførte migration skal ikke gentages.
 
 ## Afvigelser
 
 - Den forbedrede dconf-version er testet med dobbeltgængere, men ikke kørt på Jolla Phone 2026. Den historiske destinationsvalidering gælder den tidligere scriptversion.
-- Releasevejen valideres gennem tagkørsler. Det aktuelle resultat for `v2.0.1` registreres i udgivelsesnoterne.
+- Releasevejen valideres gennem tagkørsler. Resultatet for `v2.0.1` er registreret her efter afvist notatredigering; `v2.0.2` får dynamiske CI-henvisninger i udgivelsesnoterne.
 - Det forsvundne terminaloutput fra den historiske kørsel er dokumenteret i [DCONF-PLAN.md](DCONF-PLAN.md). Den forbedrede version forebygger tab af resultatoplysninger ved at skrive resultatloggen før genstart.
 
 ## Supplerende prisforbedring
@@ -75,9 +76,17 @@
 
 ## Udgivelse v2.0.1
 
-- Udgivelsesgrundlaget er main-standen `9f501f1dcd16a034a61a4783efcd419bc2224aaf` med pakkeversion `2.0.1`.
-- Udgivelsen bruger tagget `v2.0.1`. [Udgivelsessiden](https://github.com/storefyr/Straumr/releases/tag/v2.0.1) indeholder de endelige artefakter, CI-resultatet og kontrolsummerne.
-- CI kontrollerer, at YAML, RPM-specfil, opdateringsskript og tag har samme version.
+- Udgivelsen blev publiceret 2027-01-01T11:21:24Z fra tagcommit `3a5da0f0738d1f6ffcc6ced18cc2084c2ad10328` efter versionsbump på main-standen `9f501f1dcd16a034a61a4783efcd419bc2224aaf`.
+- [CI-run 53130960228](https://github.com/storefyr/Straumr/actions/runs/53130960228) er bestået med versionskontrol, tests, begge RPM-builds, pakkeverifikation og publicering.
+- [Udgivelsessiden](https://github.com/storefyr/Straumr/releases/tag/v2.0.1) indeholder artefakterne og de automatiske ændringsnoter.
+- Redigering af udgivelsesnoterne blev afvist med “Editing GitHub releases is not allowed.” De automatiske noter er derfor uændrede, og valideringsoplysningerne registreres her.
+- CI kontrollerede, at YAML, RPM-specfil, opdateringsskript og tag havde samme version. Qmake-kontrollen er tilføjet senere.
+
+| RPM-fil fra v2.0.1 | SHA-256 |
+|--------------------|---------|
+| `harbour-straumr-2.0.1-1.aarch64.rpm` | `acb0ef40a6d4e2f950a25a325b8c6e702e3444671731ff6e8fb39a34a88fe604` |
+| `harbour-straumr-2.0.1-1.armv7hl.rpm` | `1bfb6e47d64be5578c9e0f28137e94c6b6ba41f20cf69a8230a398667a412935` |
+
 - Destinationsvalidering af de nye prisforbedringer afventer og må ikke forveksles med den automatiserede bygning og pakkeverifikation.
 
 ## Versionsvisning
@@ -85,7 +94,15 @@
 - Arbejdsgrundlag: `3a5da0f0738d1f6ffcc6ced18cc2084c2ad10328`. Implementeringen findes på `vibe/versionsvisning-8411bd`; aktuel integrationsstatus fremgår af git-historikken.
 - Qmake-definitionen `VERSION` eksponeres gennem `applicationVersion` og QML-egenskaben `straumrVersion`. Versionsnummeret vises først i bundteksten på både hovedside og cover.
 - Hovedsidens rulleområde reserverer plads til bundteksten, og coverets bundtekst brydes over flere linjer ved behov.
-- Pakkeversionen forbliver `2.0.1`; der er ikke oprettet en ny udgivelse for versionsvisningen.
+- Versionsvisningen er versionsbestemt til [v2.0.2](https://github.com/storefyr/Straumr/releases/tag/v2.0.2); den tidligere pakkeversion `2.0.1` er bevaret som historisk reference.
 - Lokale kontroller omfatter 28 Python-tests og 6 Node-tests.
 - [CI-run 53133050462](https://github.com/storefyr/Straumr/actions/runs/53133050462) for programcommit `6b762292d3f5c41245d2d6b10bad3cb4672a1fa9` er bestået med versionskontrol, begge RPM-arkitekturer og `verify-packages`.
 - Destinationsvalidering af versionsnummerets synlighed og placering afventer.
+
+## Udgivelse v2.0.2
+
+- Udgivelsesgrundlaget er main-standen `8f748408483771d542f983f23ec38239b0e211cb` efterfulgt af versionsbump til `2.0.2`.
+- Udgivelsen omfatter versionsvisningen på hovedside og cover samt de tidligere prisforbedringer.
+- YAML, RPM-specfil, qmake og opdateringsskript er opdateret til `2.0.2`, så den viste version og pakkeversionen stemmer overens.
+- Udgivelsen bruger tagget `v2.0.2`. [Udgivelsessiden](https://github.com/storefyr/Straumr/releases/tag/v2.0.2) indeholder artefakter og ændringsnoter med dynamisk henvisning til workflow-revision og CI-run.
+- Artefakternes kontrolsummer verificeres efter download. Destinationsvalidering af versionsvisningen og de nye prisforbedringer afventer.
