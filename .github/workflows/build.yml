@@ -20,11 +20,23 @@ jobs:
         run: |
           pip install pyyaml --quiet
           python3 - <<'EOF'
+          import os
+          import re
           import yaml
-          for f in ('rpm/harbour-straumr.yaml',):
-              d = yaml.safe_load(open(f))
-              assert d['Builder'] in ('qmake5', 'none'), d['Builder']
-              print(f, 'OK:', d['Name'], d['Version'])
+
+          packaging = yaml.safe_load(open('rpm/harbour-straumr.yaml'))
+          assert packaging['Builder'] in ('qmake5', 'none'), packaging['Builder']
+          version = str(packaging['Version'])
+          script = open('update-straumr.sh').read()
+          expected = 'VERSION="${1:-' + version + '}"'
+          assert expected in script, 'update-straumr.sh default version does not match packaging'
+          spec = open('rpm/harbour-straumr.spec').read()
+          assert re.search(r'^Version:\s+' + re.escape(version) + r'\s*$', spec, re.M), 'RPM spec version does not match packaging'
+          ref = os.environ.get('GITHUB_REF', '')
+          if ref.startswith('refs/tags/v'):
+              tag_version = ref.rsplit('/', 1)[-1][1:]
+              assert tag_version == version, f'tag version {tag_version} does not match packaging {version}'
+          print('Packaging and update script OK:', packaging['Name'], version)
           EOF
 
       - name: Validate QML files

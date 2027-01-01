@@ -55,10 +55,10 @@ qml/
 curl -LO https://raw.githubusercontent.com/storefyr/Straumr/main/update-straumr.sh && sh update-straumr.sh
 ```
 
-Opdateringsskriptet henter og installerer version 2.0.0 til `aarch64`. En anden version og arkitektur kan angives som første og andet argument:
+Opdateringsskriptet henter og installerer version 2.0.1 til `aarch64`. En anden version og arkitektur kan angives som første og andet argument:
 
 ```bash
-sh update-straumr.sh 2.0.0 armv7hl
+sh update-straumr.sh 2.0.1 armv7hl
 ```
 
 Developer Mode og sikkerhedskode er påkrævet til installationen. Opdateringsskriptet ændrer ikke dconf og genstarter ikke Lipstick.
@@ -83,7 +83,7 @@ pkcon install local ~/Downloads/harbour-straumr-*-1.aarch64.rpm
 
 Åbn `harbour-straumr.pro` i Sailfish SDK, vælg et byggesæt og byg projektet. Til Jolla Phone 2026 anvendes et `aarch64`-byggesæt.
 
-CI validerer projektfilerne og bygger RPM-pakker til `aarch64` og `armv7hl`. Jobbet `verify-packages` henter begge artefakter og kontrollerer filnavne samt RPM-signatur uden at publicere noget. Sailfish-buildaktionen er pinnet til commit `7f0423ce7ad045b50e2d1b8926734fc9cd1e9a7c`. En udgivelse oprettes først efter pakkeverifikationen ved mærkning med `v*`. Selve releaseaktionen er stadig afhængig af en efterfølgende tagkørsel for endelig validering.
+CI validerer projektfilerne og bygger RPM-pakker til `aarch64` og `armv7hl`. Jobbet `verify-packages` henter begge artefakter og kontrollerer filnavne samt RPM-signatur uden at publicere noget. Sailfish-buildaktionen er pinnet til commit `7f0423ce7ad045b50e2d1b8926734fc9cd1e9a7c`. En udgivelse oprettes først efter pakkeverifikationen ved mærkning med `v*`. Releaseaktionen valideres gennem den efterfølgende tagkørsel, og versionskontrollen stopper bygningen, hvis tagget og pakkemetadata ikke stemmer overens.
 
 ## Status
 

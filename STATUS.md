@@ -5,8 +5,8 @@
 - Basis for nærværende checkpoint: `2b9a933ed6303dfba68eddef4b07b9ad250faf9e` på `main`.
 - Integreret programændring: `1f2a51fc6893ef235769e6b37d572b8f50a858c8`.
 - Integration: [Pull request #5](https://github.com/storefyr/Straumr/pull/5) er integreret med rebase. De tidligere arbejdscommit-id’er er erstattet af de nævnte main-commit-id’er.
-- Seneste publicerede programmelstand er stadig [v2.0.0](https://github.com/storefyr/Straumr/releases/tag/v2.0.0), offentliggjort 2026-12-31T20:35:03Z. Destinationsvalideringen af denne version på Jolla Phone 2026 var “Alt OK”.
-- Den integrerede forbedring er ikke destinationsvalideret og er ikke publiceret som en ny version.
+- Forrige publicerede programmelstand var [v2.0.0](https://github.com/storefyr/Straumr/releases/tag/v2.0.0), offentliggjort 2026-12-31T20:35:03Z. Destinationsvalideringen af denne version på Jolla Phone 2026 var “Alt OK”. Aktuel udgivelsesstatus findes under [udgivelser](https://github.com/storefyr/Straumr/releases).
+- De integrerede forbedringer kræver destinationsvalidering. Den aktuelle publiceringsstatus fremgår af de enkelte udgivelsesnoter.
 - Dconf-oprydningen 2026-12-31 er gennemført med resultatet “Alt OK” for Straumr samt vejr- og kalenderwidgets efter Lipstick-genstart.
 - Verificeret widgetliste efter den gennemførte oprydning: kun vejr og kalender i deres oprindelige rækkefølge.
 - Historisk backup: `/home/defaultuser/straumr-dconf-backup-20261231T232455.ini`, rettigheder `600`, SHA-256 `4f7f7f9af2af241603e6a0acccea346b2d21ea0e4fc7080ddd6f491c7e8e6f6e`.
@@ -52,15 +52,15 @@
 
 ## Næste realisering
 
-- Anvend den CI-validerede main-stand som grundlag for den næste destinationspakke.
-- Afprøv de nye prisfejlstier, samtidige opdateringer, breddeændringer og negative totalpriser på Jolla Phone 2026 efter bygning og installation af en ny version fra `main`.
-- Validér `softprops/action-gh-release@v3` ved en senere godkendt tagkørsel. Der er ikke oprettet et testtag eller publiceret en testudgivelse.
+- Anvend den versionsbestemte udgivelse som grundlag for destinationspakken.
+- Afprøv de nye prisfejlstier, samtidige opdateringer, breddeændringer og negative totalpriser på Jolla Phone 2026 efter installation af den aktuelle version.
+- Releaseaktionens resultat og artefaktkontrolsummer registreres i de enkelte udgivelsesnoter.
 - Den forbedrede dconf-version skal kun anvendes efter særskilt vurdering; den allerede gennemførte migration skal ikke gentages.
 
 ## Afvigelser
 
 - Den forbedrede dconf-version er testet med dobbeltgængere, men ikke kørt på Jolla Phone 2026. Den historiske destinationsvalidering gælder den tidligere scriptversion.
-- Den nye releasevej er delvist valideret gennem `verify-packages`; selve publiceringsaktionen er først valideret ved en tagkørsel.
+- Releasevejen valideres gennem tagkørsler. Det aktuelle resultat for `v2.0.1` registreres i udgivelsesnoterne.
 - Det forsvundne terminaloutput fra den historiske kørsel er dokumenteret i [DCONF-PLAN.md](DCONF-PLAN.md). Den forbedrede version forebygger tab af resultatoplysninger ved at skrive resultatloggen før genstart.
 
 ## Supplerende prisforbedring
@@ -72,3 +72,10 @@
 - Lokale kontroller af QML, JavaScript, shell og dconf er bestået med 24 dconf-tests og seks Node-tests.
 - [CI-run 53126338566](https://github.com/storefyr/Straumr/actions/runs/53126338566) for programcommit `40b3310fb6905b75f6b50a9c0fccc14dfa87b3ed` er bestået med begge RPM-arkitekturer, Node-testene og `verify-packages`. Releasejobbet blev korrekt sprunget over.
 - Destinationsvalidering af tidsgrænsen, gyldighedstilstanden og den rettede tidsmarkering afventer.
+
+## Udgivelse v2.0.1
+
+- Udgivelsesgrundlaget er main-standen `9f501f1dcd16a034a61a4783efcd419bc2224aaf` med pakkeversion `2.0.1`.
+- Udgivelsen bruger tagget `v2.0.1`. [Udgivelsessiden](https://github.com/storefyr/Straumr/releases/tag/v2.0.1) indeholder de endelige artefakter, CI-resultatet og kontrolsummerne.
+- CI kontrollerer, at YAML, RPM-specfil, opdateringsskript og tag har samme version.
+- Destinationsvalidering af de nye prisforbedringer afventer og må ikke forveksles med den automatiserede bygning og pakkeverifikation.
