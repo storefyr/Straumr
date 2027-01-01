@@ -206,4 +206,14 @@ jobs:
             pkcon install local ~/Downloads/harbour-straumr-*-1.aarch64.rpm
             ```
 
+            ## Validering
+
+            - Tag: `${{ github.ref_name }}`
+            - Workflow-revision: `${{ github.sha }}`
+            - [CI-run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+
+            ## Destinationsstatus
+
+            Destinationsvalidering registreres separat i [STATUS.md](https://github.com/storefyr/Straumr/blob/main/STATUS.md).
+
             Version 2.0.0 og nyere indeholder ikke den tidligere begivenhedsvisningswidget.
