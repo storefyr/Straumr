@@ -61,10 +61,10 @@ Qmake-definitionen `VERSION` eksponeres gennem programmets `applicationVersion` 
 curl -LO https://raw.githubusercontent.com/storefyr/Straumr/main/update-straumr.sh && sh update-straumr.sh
 ```
 
-Opdateringsskriptet henter og installerer version 2.0.3 til `aarch64`. En anden version og arkitektur kan angives som første og andet argument:
+Opdateringsskriptet henter og installerer version 2.0.4 til `aarch64`. En anden version og arkitektur kan angives som første og andet argument:
 
 ```bash
-sh update-straumr.sh 2.0.3 armv7hl
+sh update-straumr.sh 2.0.4 armv7hl
 ```
 
 Developer Mode og sikkerhedskode er påkrævet til installationen. Opdateringsskriptet ændrer ikke dconf og genstarter ikke Lipstick.

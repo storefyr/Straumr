@@ -1,5 +1,5 @@
 TARGET = harbour-straumr
-VERSION = 2.0.3
+VERSION = 2.0.4
 DEFINES += STRAUMR_VERSION=$$VERSION
 
 CONFIG += sailfishapp
