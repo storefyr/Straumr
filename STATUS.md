@@ -2,9 +2,9 @@
 
 ## Gældende checkpoint
 
-- Basis for nærværende checkpoint: `c6bf36e7420d3eca142d645ad3566d8772d313e7` på `main`.
+- Basis for nærværende checkpoint: `4f6d46bb1519b50c160d076ffcfb0dff614b5656` på `main`, som også er tagcommit for `v2.0.3`.
 - Seneste integrerede programændring før versionsbumpet: `37f9bd95349266725743d8b02a210cdc67c10d95`.
-- Integration: [Pull request #11](https://github.com/storefyr/Straumr/pull/11) er integreret med rebase. Tidligere integrationshistorik bevares i git-historikken.
+- Integration: [PR #11](https://github.com/storefyr/Straumr/pull/11) og [PR #12](https://github.com/storefyr/Straumr/pull/12) er integreret med rebase. Tidligere integrationshistorik bevares i git-historikken.
 - Den historiske udgivelse [v2.0.0](https://github.com/storefyr/Straumr/releases/tag/v2.0.0) blev offentliggjort 2026-12-31T20:35:03Z. Destinationsvalideringen af denne version på Jolla Phone 2026 var “Alt OK”. Efterfølgende udgivelser findes under [udgivelser](https://github.com/storefyr/Straumr/releases).
 - De integrerede forbedringer kræver destinationsvalidering. Den aktuelle publiceringsstatus fremgår af udgivelsesoversigten.
 - Dconf-oprydningen 2026-12-31 er gennemført med resultatet “Alt OK” for Straumr samt vejr- og kalenderwidgets efter Lipstick-genstart.
@@ -54,7 +54,7 @@
 
 ## Næste realisering
 
-- Anvend `v2.0.3` som grundlag for destinationspakken, når publiceringen er gennemført.
+- Anvend den publicerede `v2.0.3` som grundlag for destinationspakken.
 - Afprøv daglig tarifmellemlagring, HTTP-fejlvisning, `Retry-After` og annullering af forældede svar på Jolla Phone 2026. Afprøv også de tidligere prisfejlstier, coverets versionsvisning, breddeændringer og negative totalpriser.
 - Releaseaktionens resultat registreres via dynamiske CI-henvisninger, og artefaktkontrolsummer verificeres efter download.
 - Den forbedrede dconf-version skal kun anvendes efter særskilt vurdering; den allerede gennemførte migration skal ikke gentages.
@@ -62,7 +62,7 @@
 ## Afvigelser
 
 - Den forbedrede dconf-version er testet med dobbeltgængere, men ikke kørt på Jolla Phone 2026. Den historiske destinationsvalidering gælder den tidligere scriptversion.
-- Releasevejen valideres gennem tagkørsler. Resultatet for `v2.0.1` er registreret her efter afvist notatredigering; `v2.0.2` og `v2.0.3` får dynamiske CI-henvisninger i udgivelsesnoterne.
+- Releasevejen valideres gennem tagkørsler. Resultatet for `v2.0.1` er registreret her efter afvist notatredigering; `v2.0.2` og `v2.0.3` har dynamiske CI-henvisninger i udgivelsesnoterne.
 - Det forsvundne terminaloutput fra den historiske kørsel er dokumenteret i [DCONF-PLAN.md](DCONF-PLAN.md). Den forbedrede version forebygger tab af resultatoplysninger ved at skrive resultatloggen før genstart.
 
 ## Supplerende prisforbedring
@@ -117,11 +117,19 @@
 
 ## Udgivelse v2.0.3
 
-- Udgivelsesgrundlaget er main-standen `c6bf36e7420d3eca142d645ad3566d8772d313e7` efter integrationen af PR #11, efterfulgt af versionsbump til `2.0.3`.
+- Udgivelsesgrundlaget er main-standen `c6bf36e7420d3eca142d645ad3566d8772d313e7` efter integrationen af PR #11, efterfulgt af versionsbump til `2.0.3` i PR #12.
+- Udgivelsen blev publiceret 2027-01-01T13:36:05Z fra tagcommit `4f6d46bb1519b50c160d076ffcfb0dff614b5656`.
 - Udgivelsen omfatter daglig proceslokal tarifmellemlagring, HTTP-statusvisning, `Retry-After`, annullering af forældede svar samt de tidligere prisforbedringer og versionsvisningen.
 - YAML, RPM-specfil, qmake, opdateringsskript og installationsvejledningen er opdateret til `2.0.3`, så den viste version og pakkeversionen stemmer overens.
-- Tagget `v2.0.3` anvendes til publicering først efter bestået pakkeverifikation. Artefakternes kontrolsummer verificeres efter download.
-- Den faktiske mellemlager- og retry-adfærd samt de øvrige uafklarede visninger kræver destinationsvalidering efter installation.
+- [PR-CI 53144711846](https://github.com/storefyr/Straumr/actions/runs/53144711846), [main-CI 53145130715](https://github.com/storefyr/Straumr/actions/runs/53145130715) og [release-CI 53145547158](https://github.com/storefyr/Straumr/actions/runs/53145547158) er bestået med versionskontrol, tests, begge RPM-arkitekturer og `verify-packages`. Releasejobbet publicerede udgivelsen efter pakkeverifikationen.
+- [Udgivelsessiden](https://github.com/storefyr/Straumr/releases/tag/v2.0.3) indeholder begge artefakter og ændringsnoter med verificeret tag, workflow-revision og CI-henvisning uden uevaluerede udtryk.
+
+| RPM-fil fra v2.0.3 | Størrelse | SHA-256 |
+|--------------------|-----------|---------|
+| `harbour-straumr-2.0.3-1.aarch64.rpm` | 51196 byte | `20c20d57e0d80a227d841b463f3229e8805e4cb57006d108657da6cc51a58e44` |
+| `harbour-straumr-2.0.3-1.armv7hl.rpm` | 47859 byte | `4fa7fac0ebb8aa0db1b7d53656f655a1b5050bb89fefc7eaf1261ef2036b3730` |
+
+- Kontrolsummerne og RPM-signaturerne er verificeret efter download fra udgivelsen. Den faktiske mellemlager- og retry-adfærd samt de øvrige uafklarede visninger kræver destinationsvalidering efter installation.
 
 ## Tarifmellemlager og kaldgrænser
 
