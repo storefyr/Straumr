@@ -2,9 +2,9 @@
 
 ## Gældende checkpoint
 
-- Basis for nærværende checkpoint: `f2dd49a99d7f722391bf3f43b1d3b8631fb3ae03` på `main`.
+- Basis for nærværende checkpoint: `89bcce47e6223ee58c821ba0e8cb611f751ae89b` på `main`.
 - Seneste integrerede programændring: `f1b076d011c51d165cca0c43f438cbf1a79e7b82`.
-- Integration: [PR #11](https://github.com/storefyr/Straumr/pull/11), [PR #12](https://github.com/storefyr/Straumr/pull/12), [PR #13](https://github.com/storefyr/Straumr/pull/13), [PR #14](https://github.com/storefyr/Straumr/pull/14), [PR #15](https://github.com/storefyr/Straumr/pull/15) og [PR #16](https://github.com/storefyr/Straumr/pull/16) er integreret med rebase. Tidligere integrationshistorik bevares i git-historikken.
+- Integration: [PR #11](https://github.com/storefyr/Straumr/pull/11), [PR #12](https://github.com/storefyr/Straumr/pull/12), [PR #13](https://github.com/storefyr/Straumr/pull/13), [PR #14](https://github.com/storefyr/Straumr/pull/14), [PR #15](https://github.com/storefyr/Straumr/pull/15), [PR #16](https://github.com/storefyr/Straumr/pull/16) og [PR #17](https://github.com/storefyr/Straumr/pull/17) er integreret med rebase. Tidligere integrationshistorik bevares i git-historikken.
 - Den historiske udgivelse [v2.0.0](https://github.com/storefyr/Straumr/releases/tag/v2.0.0) blev offentliggjort 2026-12-31T20:35:03Z. Destinationsvalideringen af denne version på Jolla Phone 2026 var “Alt OK”. Efterfølgende udgivelser findes under [udgivelser](https://github.com/storefyr/Straumr/releases).
 - De integrerede forbedringer kræver destinationsvalidering. Den aktuelle publiceringsstatus fremgår af udgivelsesoversigten.
 - Dconf-oprydningen 2026-12-31 er gennemført med resultatet “Alt OK” for Straumr samt vejr- og kalenderwidgets efter Lipstick-genstart.
@@ -54,7 +54,7 @@
 
 ## Næste realisering
 
-- Afprøv coverets versionsvisning, de tidligere prisfejlstier, breddeændringer, negative totalpriser og annullering af forældede svar på Jolla Phone 2026.
+- Afprøv de tidligere prisfejlstier, breddeændringer, negative totalpriser og annullering af forældede svar på Jolla Phone 2026.
 - HTTP 429 og `Retry-After` må kun observeres ved naturligt forekommende fejl og må ikke fremprovokeres med gentagne kald.
 - Releaseaktionens resultat registreres via dynamiske CI-henvisninger, og artefaktkontrolsummer verificeres efter download.
 - Den forbedrede dconf-version skal kun anvendes efter særskilt vurdering; den allerede gennemførte migration skal ikke gentages.
@@ -98,7 +98,7 @@
 - Versionsvisningen er versionsbestemt til [v2.0.2](https://github.com/storefyr/Straumr/releases/tag/v2.0.2); den tidligere pakkeversion `2.0.1` er bevaret som historisk reference.
 - Lokale kontroller omfatter 28 Python-tests og 6 Node-tests.
 - [CI-run 53133050462](https://github.com/storefyr/Straumr/actions/runs/53133050462) for programcommit `6b762292d3f5c41245d2d6b10bad3cb4672a1fa9` er bestået med versionskontrol, begge RPM-arkitekturer og `verify-packages`.
-- Et skærmbillede fra Jolla Phone 2026 bekræfter `Straumr 2.0.2` nederst på hovedsiden. Coverets placering og de øvrige prisforbedringer kræver fortsat destinationsvalidering.
+- Et skærmbillede fra Jolla Phone 2026 bekræftede `Straumr 2.0.2` nederst på hovedsiden. Coverets og bundtekstens visuelle placering er efterfølgende godkendt i `v2.0.4`. Øvrige prisforbedringer vurderes separat.
 
 ## Udgivelse v2.0.2
 
@@ -113,7 +113,7 @@
 | `harbour-straumr-2.0.2-1.aarch64.rpm` | `2fe3fe3334cb265a01734f570543d4e86999b734931df6a7bb3cc0f1fb9be44d` |
 | `harbour-straumr-2.0.2-1.armv7hl.rpm` | `3c69e958cd44578f1ec9e925dbb4f6d5633654a6e9fe5941a432052709829834` |
 
-- Skærmbilledet bekræfter versionsvisningen på hovedsiden. Destinationsvalidering af coveret og de nye prisforbedringer afventer.
+- Skærmbilledet bekræftede versionsvisningen på hovedsiden i `v2.0.2`. Coverets og bundtekstens placering er efterfølgende godkendt i `v2.0.4`; øvrige prisfejlstier er registreret separat.
 
 ## Udgivelse v2.0.3
 
@@ -164,7 +164,8 @@
 - Første opdatering hentede 192 spotposter og startede ét kombineret tarifkald. Svaret indeholdt 62 tarifposter og gav `system=0.049`, `transmission=0.056`, `elafgift=0.008` og `nettarifC=ja`.
 - Opdateringerne 17:02:50, 17:03:15 og 17:03:21 hentede hver 192 spotposter og genbrugte de samme tariffer uden et nyt kombineret tarifkald. Fire opdateringer brugte dermed ét tarifkald og bekræfter den proceslokale daglige mellemlagring.
 - Der var kun én opdatering før 17:02:50, så den tidligere dobbelte opstart optrådte ikke i dette forløb. Ingen HTTP 429 optrådte i den validerede log.
-- Loggen bekræfter netværks- og mellemlageradfærden, men ikke coverets eller bundtekstens visuelle placering. HTTP 429 og bevarelse af en kortere aktiv `Retry-After` er ikke afprøvet i dette vellykkede forløb og må ikke fremprovokeres.
+- Loggen bekræfter netværks- og mellemlageradfærden. En efterfølgende destinationsmelding godkender coverets og bundtekstens visuelle placering.
+- HTTP 429 og bevarelse af en kortere aktiv `Retry-After` er ikke afprøvet i det vellykkede forløb og må ikke fremprovokeres.
 
 ## Destinationsfund for v2.0.3 og kombineret tarifkald
 
