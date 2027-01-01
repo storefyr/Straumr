@@ -86,4 +86,6 @@
 - Qmake-definitionen `VERSION` eksponeres gennem `applicationVersion` og QML-egenskaben `straumrVersion`. Versionsnummeret vises først i bundteksten på både hovedside og cover.
 - Hovedsidens rulleområde reserverer plads til bundteksten, og coverets bundtekst brydes over flere linjer ved behov.
 - Pakkeversionen forbliver `2.0.1`; der er ikke oprettet en ny udgivelse for versionsvisningen.
-- Lokale kontroller omfatter 28 Python-tests og 6 Node-tests. Destinationsvalidering af versionsnummerets synlighed og placering afventer.
+- Lokale kontroller omfatter 28 Python-tests og 6 Node-tests.
+- [CI-run 53133050462](https://github.com/storefyr/Straumr/actions/runs/53133050462) for programcommit `6b762292d3f5c41245d2d6b10bad3cb4672a1fa9` er bestået med versionskontrol, begge RPM-arkitekturer og `verify-packages`.
+- Destinationsvalidering af versionsnummerets synlighed og placering afventer.
